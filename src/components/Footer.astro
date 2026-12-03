@@ -23,12 +23,27 @@ const navCols = [
 ---
 
 <!--
-  Named for the same reason as the header: a bare transition:persist takes its
-  id from the component's position, which differs between the homepage and the
-  inner pages, so the footer persisted only some of the time. Nothing in the
-  footer holds state, so this was harmless - but it should be deliberate.
+  DELIBERATELY NOT transition:persist.
+  It was, briefly, and that caused a real bug: clicking any footer link took
+  you to the right page but then scrolled you to the bottom of it.
+
+  Astro saves document.activeElement across a view transition ONLY when it sits
+  inside a persisted element, and restores it afterwards with a bare .focus() -
+  no preventScroll (astro/dist/transitions/swap-functions.js, saveFocus and
+  restoreFocus). So clicking a footer link focused it, the swap correctly reset
+  scroll to the top, and then Astro re-focused that same still-live link, which
+  the browser scrolled back into view at the end of the new document. The
+  html { scroll-behavior: smooth } in global.css is what made it glide rather
+  than jump, which is why it read as the page scrolling itself down.
+
+  The header is persisted and does the same focus restore, but it is sticky at
+  the top, so there is nothing for the browser to scroll to.
+
+  The footer holds no state, no media and no script, so persisting it bought
+  nothing. Do not add it back. If it ever needs to persist, it will also need
+  the active element blurred before the swap.
 -->
-<footer class="bg-dark text-surface/80" transition:persist="site-footer">
+<footer class="bg-dark text-surface/80">
   <div class="mx-auto max-w-site px-4 py-12 sm:px-6 lg:py-16">
     <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
 
