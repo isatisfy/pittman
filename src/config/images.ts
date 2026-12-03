@@ -22,6 +22,7 @@
  *     about/     ← one image used in the About section and About page
  *     gallery/   ← all project photos (drop any number of files here)
  *     buying-groups/ ← association + buying-group logos for the homepage strip
+ *     manufacturers/ ← logos of the manufacturers represented, for /manufacturers
  *
  * Until you add local files the components fall back to placeholder URLs
  * served from Unsplash. Those are fine for development/demo but are NOT
@@ -148,9 +149,66 @@ export const buyingGroupLogos: BuyingGroupLogo[] = (
   ] as const
 ).flatMap(([slug, name]) => {
   const match = Object.entries(buyingGroupFiles).find(([path]) =>
-    path.split('/').pop()!.replace(/.[^.]+$/, '') === slug,
+    path.split('/').pop()!.replace(/\.[^.]+$/, '') === slug,
   );
   // A missing file drops that logo rather than failing the build: the strip is
   // supporting detail, not something worth taking the whole site down for.
   return match ? [{ src: match[1].default, name }] : [];
 });
+
+// ── Manufacturers ─────────────────────────────────────────────────────────────
+// Logos for the Manufacturers page, in the order the client's own site lists
+// the names.
+//
+// PRE-PROCESSED, like the buying-group logos. The originals come from the live
+// site and arrive in two shapes: most are transparent PNGs padded out to a
+// 300 x 300 square, while Hufschmied and Hospeco have a white background baked
+// in instead. Each has been trimmed to its artwork - by transparency or by
+// non-white, whichever applies - and fitted to a shared 180 x 64 display box,
+// stored at exactly 2x. The white pair keep their white, because the cards
+// they sit on are #ffffff and knocking it out would eat white inside the
+// artwork itself.
+//
+// TO ADD OR REPLACE ONE: trim it, scale it to fit inside 360 x 128 (the 2x
+// box), drop it in src/assets/images/manufacturers/ and add a line below.
+//
+// `src` is optional. Xactform is represented but has no logo anywhere on the
+// client's site, so its entry carries a name only and the page renders it as
+// a wordmark tile rather than dropping a real partner from the list.
+export interface Manufacturer {
+  name: string;
+  src?: ImageMetadata;
+}
+
+const manufacturerFiles = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/images/manufacturers/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+
+function manufacturerLogo(slug: string): ImageMetadata | undefined {
+  const match = Object.entries(manufacturerFiles).find(([path]) =>
+    path.split('/').pop()!.replace(/\.[^.]+$/, '') === slug,
+  );
+  return match?.[1].default;
+}
+
+export const manufacturers: Manufacturer[] = [
+  { name: 'Amada Machinery America',      src: manufacturerLogo('amada') },
+  { name: 'Eriez',                        src: manufacturerLogo('eriez') },
+  { name: 'Graymills',                    src: manufacturerLogo('graymills') },
+  { name: 'Hangsterfer’s',              src: manufacturerLogo('hangsterfers') },
+  { name: 'Hospeco',                      src: manufacturerLogo('hospeco') },
+  { name: 'Hufschmied',                   src: manufacturerLogo('hufschmied') },
+  { name: 'KYOCERA SGS Precision Tools',  src: manufacturerLogo('kyocera-sgs') },
+  { name: 'Lexington Cutter Inc',         src: manufacturerLogo('lexington') },
+  { name: 'Markal (LACO)',                src: manufacturerLogo('markal') },
+  { name: 'Mate Precision Technologies',  src: manufacturerLogo('mate') },
+  // The client's own file for this one shows only the word "PRECISION" - the
+  // "Twist" half of the name is not in the artwork. Not a crop made here.
+  { name: 'Precision Twist (Dormer)',     src: manufacturerLogo('precision-twist') },
+  { name: 'Rego-Fix',                     src: manufacturerLogo('rego-fix') },
+  { name: 'Rocklin',                      src: manufacturerLogo('rocklin') },
+  { name: 'Starrett',                     src: manufacturerLogo('starrett') },
+  { name: 'Vargus',                       src: manufacturerLogo('vargus') },
+  { name: 'Xactform' },
+];

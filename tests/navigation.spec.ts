@@ -60,7 +60,7 @@ test.describe('Primary navigation', () => {
     await page.goto('/');
     await expectOnly(page, 'Home');
 
-    for (const label of ['About', 'Products', 'Services', 'Reviews', 'Blog', 'Contact']) {
+    for (const label of ['About', 'Products', 'Services', 'Manufacturers', 'Blog', 'Contact']) {
       await clickNav(page, label);
       await expectOnly(page, label);
     }
@@ -90,8 +90,8 @@ test.describe('Primary navigation', () => {
     await clickNav(page, 'Services');
     await expectOnly(page, 'Services');
 
-    await clickNav(page, 'Reviews');
-    await expectOnly(page, 'Reviews');
+    await clickNav(page, 'Manufacturers');
+    await expectOnly(page, 'Manufacturers');
 
     await clickNav(page, 'About');
     await expectOnly(page, 'About');
@@ -162,7 +162,7 @@ test.describe('Primary navigation', () => {
     await page.locator('#mobile-menu nav a', { hasText: 'Services' }).count();
     await page.locator('#menu-toggle').click();
     await expect(page.locator('#mobile-menu')).toBeVisible();
-    await page.locator('#mobile-menu nav a', { hasText: 'Reviews' }).click();
+    await page.locator('#mobile-menu nav a', { hasText: 'Manufacturers' }).click();
     await page.waitForTimeout(500);
 
     await page.locator('#menu-toggle').click();

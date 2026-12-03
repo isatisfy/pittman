@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Banner from '../components/Banner.astro';
+import CTA from '../components/CTA.astro';
+import { brand } from '../config/brand';
+import { manufacturers } from '../config/images';
+
+/**
+ * MANUFACTURERS
+ *
+ * Replaces /reviews, which had no content to show — the template's six
+ * testimonials were invented and were removed rather than published.
+ *
+ * COPY
+ * The live site carries one dense paragraph here. Its substance is kept and
+ * its structure is not: the lead holds the part about application-specific
+ * solutions and specialist managers, and the two points under the grid hold
+ * the part about testing time and off-line validation. Nothing is claimed
+ * that the original did not claim.
+ *
+ * LOGOS
+ * Sixteen partners, in the order the live site lists them. They deliberately
+ * do not link anywhere — the client asked for that, and the per-manufacturer
+ * pages on the live site are not being carried over yet.
+ *
+ * Xactform has no logo anywhere on the client's site, so its tile renders the
+ * name as a wordmark instead. Dropping a real partner for want of an image
+ * would be the wrong trade; a tile that looks slightly different is not.
+ *
+ * Logo alt text is empty ON PURPOSE. Each name is already printed under its
+ * logo, so captioning the image too would make a screen reader read every
+ * manufacturer twice. The image is decorative; the name beneath it is not.
+ */
+
+const intro = {
+  topper: 'Who we represent',
+  heading: 'Manufacturer partners',
+  lead:
+    'The manufacturers we represent develop solutions specific to the application, across industry segments. Each keeps application and product specialists within reach of our channel and user partners.',
+};
+
+const points = [
+  {
+    title: 'Testing that respects your time',
+    body: 'Applying a new technology takes testing, and that testing takes time out of production. We make every effort to keep the trialling that happens in your plant to the minimum it can be.',
+  },
+  {
+    title: 'Validated before it reaches your floor',
+    body: 'Our partners invest in the machinery and facilities to simulate your application in their own plant, and to validate a solution against it there — rather than working it out on your line.',
+  },
+];
+---
+
+<BaseLayout
+  title="Manufacturers"
+  description={`The manufacturers ${brand.name} represents across the mid to southern Atlantic and Gulf Coast.`}
+>
+  <Header slot="header" />
+
+  <Banner title="Manufacturers" />
+
+  <section class="py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+          {intro.topper}
+        </span>
+        <h2 class="mt-3 font-heading text-h2 font-bold uppercase text-text">
+          {intro.heading}
+        </h2>
+        <p class="mt-4 leading-relaxed text-text-muted">{intro.lead}</p>
+      </div>
+
+      <ul
+        class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4"
+        role="list"
+      >
+        {manufacturers.map(({ name, src }) => (
+          <li class="flex flex-col items-center justify-between rounded-lg border border-border bg-background p-5 text-center shadow-sm">
+            <div class="flex h-16 w-full items-center justify-center">
+              {src ? (
+                <Image
+                  src={src}
+                  alt=""
+                  width={src.width / 2}
+                  height={src.height / 2}
+                  densities={[1, 2]}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="font-heading text-xl font-bold uppercase tracking-wide text-text">
+                  {name}
+                </span>
+              )}
+            </div>
+            {/* The wordmark tile already IS the name, so it gets no caption. */}
+            {src && (
+              <p class="mt-4 text-sm font-medium leading-snug text-text-muted">{name}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {points.map(({ title, body }) => (
+          <div class="rounded-lg border border-border bg-surface p-6 sm:p-7">
+            <h3 class="font-heading text-h3 font-semibold text-text">{title}</h3>
+            <p class="mt-2.5 leading-relaxed text-text-muted">{body}</p>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  </section>
+
+  <CTA />
+
+  <Footer slot="footer" />
+</BaseLayout>
