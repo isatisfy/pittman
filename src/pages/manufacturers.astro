@@ -93,15 +93,22 @@ const points = [
                   decoding="async"
                 />
               ) : (
-                <span class="font-heading text-xl font-bold uppercase tracking-wide text-text">
+                /*
+                  Stands in for the missing logo, so it is decorative in the
+                  same way the logo images are and carries aria-hidden for the
+                  same reason: the caption below is what should be read out.
+                  Without that, this one name would be announced twice while
+                  the other fifteen are announced once.
+                */
+                <span
+                  aria-hidden="true"
+                  class="font-heading text-xl font-bold uppercase tracking-wide text-text"
+                >
                   {name}
                 </span>
               )}
             </div>
-            {/* The wordmark tile already IS the name, so it gets no caption. */}
-            {src && (
-              <p class="mt-4 text-sm font-medium leading-snug text-text-muted">{name}</p>
-            )}
+            <p class="mt-4 text-sm font-medium leading-snug text-text-muted">{name}</p>
           </li>
         ))}
       </ul>

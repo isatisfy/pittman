@@ -2255,7 +2255,7 @@
                             "builder-data-element": "code"
                           },
                           "children": [],
-                          "html": "{manufacturers.map(({ name, src }) => (\n          <li class=\"flex flex-col items-center justify-between rounded-lg border border-border bg-background p-5 text-center shadow-sm\">\n            <div class=\"flex h-16 w-full items-center justify-center\">\n              {src ? (\n                <Image\n                  src={src}\n                  alt=\"\"\n                  width={src.width / 2}\n                  height={src.height / 2}\n                  densities={[1, 2]}\n                  loading=\"lazy\"\n                  decoding=\"async\"\n                />\n              ) : (\n                <span class=\"font-heading text-xl font-bold uppercase tracking-wide text-text\">\n                  {name}\n                </span>\n              )}\n            </div>\n            {/* The wordmark tile already IS the name, so it gets no caption. */}\n            {src && (\n              <p class=\"mt-4 text-sm font-medium leading-snug text-text-muted\">{name}</p>\n            )}\n          </li>\n        ))}"
+                          "html": "{manufacturers.map(({ name, src }) => (\n          <li class=\"flex flex-col items-center justify-between rounded-lg border border-border bg-background p-5 text-center shadow-sm\">\n            <div class=\"flex h-16 w-full items-center justify-center\">\n              {src ? (\n                <Image\n                  src={src}\n                  alt=\"\"\n                  width={src.width / 2}\n                  height={src.height / 2}\n                  densities={[1, 2]}\n                  loading=\"lazy\"\n                  decoding=\"async\"\n                />\n              ) : (\n                /*\n                  Stands in for the missing logo, so it is decorative in the\n                  same way the logo images are and carries aria-hidden for the\n                  same reason: the caption below is what should be read out.\n                  Without that, this one name would be announced twice while\n                  the other fifteen are announced once.\n                */\n                <span\n                  aria-hidden=\"true\"\n                  class=\"font-heading text-xl font-bold uppercase tracking-wide text-text\"\n                >\n                  {name}\n                </span>\n              )}\n            </div>\n            <p class=\"mt-4 text-sm font-medium leading-snug text-text-muted\">{name}</p>\n          </li>\n        ))}"
                         }
                       ]
                     },
@@ -2620,7 +2620,7 @@
     "src/pages/contact/index.astro": "c90831bb01c532c8+",
     "src/pages/contact/success.astro": "32f9259b7e311836+",
     "src/pages/index.astro": "7b14583c8e69b3ea+",
-    "src/pages/manufacturers.astro": "792a06f49609471a+",
+    "src/pages/manufacturers.astro": "f3bdfbfd43759ac5+",
     "src/pages/products.astro": "a09ab15b4f568d6b+",
     "src/pages/services.astro": "656ba2d5b0eeaeac+",
     "src/styles/generated/framework.css": "86745f12f181d3e9"
