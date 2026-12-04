@@ -268,8 +268,37 @@ In Vercel, **Settings → Environment Variables**:
 | Variable | Required | What it is |
 |---|---|---|
 | `RESEND_API_KEY` | yes | API key from [Resend](https://resend.com) |
-| `CONTACT_FROM_EMAIL` | yes | Sender address, at a domain verified in Resend |
-| `CONTACT_TO_EMAIL` | no | Where enquiries land. Defaults to the address in `src/data/client.ts` |
+| `CONTACT_FROM_EMAIL` | yes | Sender address, at a domain verified in Resend. The envelope sender, **not** the visitor |
+| `CONTACT_TO_EMAIL` | no | Where the general `/contact` form lands. Defaults to the address in `src/data/client.ts` |
+
+#### One more per person with their own page
+
+Everyone in `src/data/team.ts` with `page: true` has a contact page, and each
+one routes to that person. The form posts their **slug** — never an address —
+and the handler looks up a variable named from it: upper-cased, hyphens as
+underscores.
+
+| Variable | Goes to |
+|---|---|
+| `CONTACT_TO_JOHN_PITTMAN` | John Pittman |
+| `CONTACT_TO_JEREMY_ROBERTS` | Jeremy Roberts |
+| `CONTACT_TO_AMANDA_HUDSON` | Amanda Hudson |
+| `CONTACT_TO_LIZ_PITTMAN` | Liz Pittman |
+| `CONTACT_TO_ANNA_ROBERTS` | Anna Roberts |
+| `CONTACT_TO_TOM_FERONE` | Tom Ferone |
+| `CONTACT_TO_KJ_SINCLAIR` | KJ Sinclair |
+| `CONTACT_TO_DAVE_THOMPSON` | Dave Thompson |
+
+This is why no staff address is in the repository: the code only ever knows
+slugs, so the set of addresses reachable is exactly the set configured here.
+A tampered slug cannot send mail anywhere of the sender's choosing.
+
+Miss one and that person's form still works — the message goes to the main
+inbox with a line saying who it was meant for, so a lead is misrouted rather
+than lost. Check the function logs for `no CONTACT_TO_… is set`.
+
+**When someone new joins**, add them to `team.ts` and add their variable here.
+The name follows from the slug, so `a-new-manager` needs `CONTACT_TO_A_NEW_MANAGER`.
 
 Redeploy after adding them — environment variables are read at run time, but a
 deployment created before they existed will not see them.
