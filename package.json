@@ -31,7 +31,9 @@
     "test:report": "playwright show-report",
     "generate:map": "node scripts/generate-territory-map.mjs",
     "derive:counties": "node scripts/derive-territory-counties.mjs",
-    "frame:portraits": "node scripts/frame-portraits.mjs"
+    "frame:portraits": "node scripts/frame-portraits.mjs",
+    "check:vercel": "node scripts/check-vercel-json.mjs",
+    "prebuild": "node scripts/check-vercel-json.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.1",

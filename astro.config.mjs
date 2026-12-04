@@ -4,6 +4,26 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import robotsTxt from 'astro-robots-txt';
 
+/**
+ * REDIRECTS ARE NOT HERE — they are in vercel.json.
+ *
+ * This is where you would reasonably look for them, so: the legacy URLs from
+ * the WordPress site are kept so inbound links and rankings survive the move,
+ * and they cannot live in Astro's `redirects` because Astro emits each one as
+ * a real file in dist/. The old site used mixed case, and /about/KJ-Sinclair
+ * and /about/kj-sinclair cannot both exist as files on a case-insensitive
+ * filesystem, which is what this is built on. Vercel matches case-sensitively
+ * and issues a real 308, so both forms work and neither becomes a file.
+ *
+ * They do NOT fire under `npm run preview`: the host handles them, not the
+ * build. The only way to see them work is a deployment.
+ *
+ * (This note used to be a "_comment_redirects" key inside vercel.json itself.
+ * Vercel's schema sets additionalProperties:false, so that key failed the
+ * deployment before the build even started. JSON has no comments; prose about
+ * a config file has to live outside it. scripts/check-vercel-json.mjs now
+ * catches that class of mistake locally.)
+ */
 export default defineConfig({
   site: 'https://www.pittmanindustrial.com',
   output: 'static',
