@@ -27,7 +27,11 @@
  *
  *   CONTACT_TO_<SLUG>   one per team member who has their own contact page,
  *                       with the slug upper-cased and hyphens as underscores:
+ *                         CONTACT_TO_JOHN_PITTMAN
  *                         CONTACT_TO_JEREMY_ROBERTS
+ *                         CONTACT_TO_AMANDA_HUDSON
+ *                         CONTACT_TO_LIZ_PITTMAN
+ *                         CONTACT_TO_ANNA_ROBERTS
  *                         CONTACT_TO_TOM_FERONE
  *                         CONTACT_TO_KJ_SINCLAIR
  *                         CONTACT_TO_DAVE_THOMPSON

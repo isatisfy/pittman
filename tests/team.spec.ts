@@ -318,22 +318,64 @@ test.describe('Team page', () => {
     expect(links, 'Jeremy Roberts should appear under both headings').toBe(2);
   });
 
-  test('everyone with a page is linked, and everyone without one is not', async ({ page }) => {
+  test('every name on the roster links to that person, and the page exists', async ({
+    page,
+    request,
+  }) => {
+    // Was "everyone with a page is linked and everyone else is not", naming
+    // the four people who had no page. They all have one now — the office
+    // staff route enquiries the same way the territory managers do — so the
+    // assertion that keeps its meaning is that each name reaches the page
+    // belonging to that person, rather than any page at all. A card linking
+    // to the wrong colleague is the failure worth catching, and a hardcoded
+    // list of who does and does not have a page could not see it.
     await page.goto(TEAM);
     const cards = await page.evaluate(() =>
-      [...document.querySelectorAll('section:last-of-type li, .bg-surface li')]
-        .filter((li) => li.querySelector('p'))
+      [...document.querySelectorAll('li')]
+        .filter((li) => li.querySelector('p.font-heading'))
         .map((li) => ({
-          name: li.querySelector('p')?.textContent?.trim() ?? '',
-          linked: !!li.querySelector('a[href^="/about/our-team/"]'),
+          name: li.querySelector('p.font-heading')?.textContent?.trim() ?? '',
+          href: li.querySelector('a[href^="/about/our-team/"]')?.getAttribute('href') ?? '',
         })),
     );
-    expect(cards.length).toBeGreaterThan(0);
-    // Territory managers are the ones with pages; nobody else should be linked.
-    for (const c of cards) {
-      if (['John Pittman', 'Amanda Hudson', 'Liz Pittman', 'Anna Roberts'].includes(c.name)) {
-        expect(c.linked, `${c.name} has no page, so should not be linked`).toBe(false);
-      }
+
+    expect(cards.length, 'the roster should list people').toBeGreaterThan(4);
+
+    for (const card of cards) {
+      expect(card.href, `${card.name} should link to their own page`).toMatch(
+        /^\/about\/our-team\/[a-z0-9-]+$/,
+      );
+      const res = await request.get(card.href);
+      expect(res.status(), `${card.name} -> ${card.href}`).toBe(200);
+    }
+
+    // And the link has to lead to the right person, not merely to someone.
+    for (const card of [...new Map(cards.map((c) => [c.href, c])).values()]) {
+      await page.goto(card.href);
+      await expect(page.locator('h1'), `${card.href} should be ${card.name}`).toHaveText(card.name);
+    }
+  });
+
+  test('everyone listed can be written to', async ({ page }) => {
+    // The office staff were added to the roster long before they had anywhere
+    // for a message to go. Each person's page has to carry a form addressed to
+    // them by slug, or their card on the team page is a dead end.
+    await page.goto(TEAM);
+    const hrefs = await page.evaluate(() => [
+      ...new Set(
+        [...document.querySelectorAll('li a[href^="/about/our-team/"]')].map(
+          (a) => a.getAttribute('href') ?? '',
+        ),
+      ),
+    ]);
+    expect(hrefs.length).toBeGreaterThan(4);
+
+    for (const href of hrefs) {
+      await page.goto(href);
+      const slug = href.split('/').pop();
+      const to = page.locator('form[name="contact"] input[name="to"]');
+      await expect(to, `${href} should have a contact form`).toHaveCount(1);
+      await expect(to, `${href} should post its own slug`).toHaveValue(slug!);
     }
   });
 });

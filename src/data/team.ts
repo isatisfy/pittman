@@ -24,7 +24,11 @@
 
 import type { ImageMetadata } from 'astro';
 
+import johnPittman from '../assets/images/team/john-pittman.png';
 import jeremyRoberts from '../assets/images/team/jeremy-roberts.png';
+import amandaHudson from '../assets/images/team/amanda-hudson.png';
+import lizPittman from '../assets/images/team/liz-pittman.png';
+import annaRoberts from '../assets/images/team/anna-roberts.jpg';
 import tomFerone from '../assets/images/team/tom-ferone.png';
 import kjSinclair from '../assets/images/team/kj-sinclair.png';
 import daveThompson from '../assets/images/team/dave-thompson.jpg';
@@ -56,6 +60,14 @@ export interface TeamMember {
   /** Whether this person has their own page with a contact form. */
   page: boolean;
   portrait?: ImageMetadata;
+  /**
+   * A short introduction, shown on their own page.
+   *
+   * Carried over from the site this replaces, which had one for some people
+   * and not others — so the page reads fine without it rather than leaving a
+   * gap where a paragraph should be.
+   */
+  bio?: string;
 }
 
 export const team: TeamMember[] = [
@@ -64,7 +76,15 @@ export const team: TeamMember[] = [
     name: 'John Pittman',
     role: 'President',
     groups: ['leadership'],
-    page: false,
+    phone: '205-238-7743',
+    page: true,
+    portrait: johnPittman,
+    bio:
+      'International business experience has brought a global perspective to ' +
+      'Pittman Industrial Marketing. Those varied cultural experiences have been ' +
+      'a catalyst in the development of many of the strategies Pittman ' +
+      'implements. Knowing the culture of the buyer and the culture of the ' +
+      'seller is key in relationships, and relationships are our strength.',
   },
   {
     slug: 'jeremy-roberts',
@@ -80,21 +100,43 @@ export const team: TeamMember[] = [
     name: 'Amanda Hudson',
     role: 'Office Manager, Inside Sales',
     groups: ['inside'],
-    page: false,
+    phone: '205-224-9066',
+    page: true,
+    portrait: amandaHudson,
   },
   {
     slug: 'liz-pittman',
     name: 'Liz Pittman',
     role: 'Finance',
     groups: ['inside'],
-    page: false,
+    // See the note on Anna Roberts below: the old site crosses these two over.
+    phone: '205-259-5291',
+    page: true,
+    portrait: lizPittman,
+    bio:
+      'Liz has been with Pittman since 2007. Her responsibilities cover finance ' +
+      'and company HR. She graduated from Vanderbilt University with a BA, is ' +
+      'married with three grown daughters and two grandchildren, and enjoys ' +
+      'exercising and spending time with family and friends.',
   },
   {
     slug: 'anna-roberts',
     name: 'Anna Roberts',
     role: 'Finance',
     groups: ['inside'],
-    page: false,
+    /**
+     * WORTH CONFIRMING WITH THE CLIENT.
+     * The site this replaces disagrees with itself here. Anna's page shows
+     * "Direct: 205-259-5261" but the link underneath it dials 205-259-5291,
+     * which is the number Liz's page gives as hers; Liz's page then lists
+     * 205-259-5261 as an "Office" number, which is not the main office line.
+     * It reads like a page copied from one to the other with the link left
+     * behind. The printed numbers are taken as correct, since those are what
+     * anyone reading the old site would have used.
+     */
+    phone: '205-259-5261',
+    page: true,
+    portrait: annaRoberts,
   },
   {
     slug: 'tom-ferone',

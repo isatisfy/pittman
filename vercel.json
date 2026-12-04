@@ -17,7 +17,11 @@
     { "source": "/about/kj-sinclair", "destination": "/about/our-team/kj-sinclair" },
     { "source": "/about/KJ-Sinclair", "destination": "/about/our-team/kj-sinclair" },
     { "source": "/about/dave-thompson", "destination": "/about/our-team/dave-thompson" },
-    { "source": "/about/Dave-Thompson", "destination": "/about/our-team/dave-thompson" }
+    { "source": "/about/Dave-Thompson", "destination": "/about/our-team/dave-thompson" },
+    { "source": "/about/john-pittman", "destination": "/about/our-team/john-pittman" },
+    { "source": "/about/amanda-hudson", "destination": "/about/our-team/amanda-hudson" },
+    { "source": "/about/liz-pittman", "destination": "/about/our-team/liz-pittman" },
+    { "source": "/about/anna-roberts", "destination": "/about/our-team/anna-roberts" }
   ],
   "headers": [
     {

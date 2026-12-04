@@ -108,12 +108,23 @@ export const territoriesFor = (slug: string): Territory[] =>
  * new manager shifted every other manager's colour along by one — a much
  * bigger-looking change than the one actually being made.
  *
+ * ONLY PEOPLE WHO HOLD A TERRITORY ARE COUNTED. This was briefly keyed off
+ * everyone with a page instead, which was fine while that meant the same four
+ * people — and then the office staff got pages of their own, four names went
+ * in ahead of the managers, and the map's palette ran out and wrapped: Dave
+ * Thompson came out the same colour as Jeremy Roberts, which is precisely the
+ * thing this index exists to prevent.
+ *
  * ADD NEW PEOPLE AT THE END of the list in team.ts and everyone already there
  * keeps the colour they have. Inserting someone in the middle re-colours the
  * people below them, which is harmless but looks like more than it is.
  */
+const holdsATerritory = new Set(territories.map((t) => t.manager.slug));
+
 export const managerColorIndex: Record<string, number> = Object.fromEntries(
-  teamMembersWithPages().map((m, i) => [m.slug, i]),
+  teamMembersWithPages()
+    .filter((m) => holdsATerritory.has(m.slug))
+    .map((m, i) => [m.slug, i]),
 );
 
 /** How many distinct managers currently hold a territory. */

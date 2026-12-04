@@ -112,13 +112,19 @@ const territorySentence = covers.length
             href="/about/our-team"
             class="mt-6 inline-flex text-sm font-semibold text-primary underline transition-colors hover:text-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
           >
-            See the full territory map
+            {covers.length > 0 ? 'See the full territory map' : 'Meet the rest of the team'}
           </a>
         </div>
       </aside>
 
       <!-- Write to them -->
       <div class="lg:col-span-3">
+        {
+          member.bio && (
+            <p class="mb-10 text-lg leading-relaxed text-text-muted">{member.bio}</p>
+          )
+        }
+
         <h2 class="font-heading text-h2 font-bold uppercase text-text">
           Send {member.name.split(' ')[0]} a message
         </h2>

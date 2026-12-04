@@ -30,7 +30,8 @@
     "test:perf": "playwright test tests/performance.spec.ts",
     "test:report": "playwright show-report",
     "generate:map": "node scripts/generate-territory-map.mjs",
-    "derive:counties": "node scripts/derive-territory-counties.mjs"
+    "derive:counties": "node scripts/derive-territory-counties.mjs",
+    "frame:portraits": "node scripts/frame-portraits.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.1",
