@@ -1034,21 +1034,21 @@
       ],
       "file": "own"
     },
-    "about": {
-      "route": "about",
-      "title": "About",
+    "about/our-team/index": {
+      "route": "about/our-team/index",
+      "title": "Index",
       "root": [
         {
-          "id": "r-code-n",
+          "id": "r-code-1g",
           "tag": "astro-code",
           "attrs": {
             "builder-data-element": "code",
-            "data-open": "<BaseLayout title=\"About Us\" description={`Learn about ${brand.name} — the lines we represent, the territory we cover, and how we support the channel.`}>",
+            "data-open": "<BaseLayout\n  title=\"Meet Our Team\"\n  description={`The territory managers, leadership and inside support at ${brand.name}.`}\n>",
             "data-close": "</BaseLayout>"
           },
           "children": [
             {
-              "id": "r-code-1",
+              "id": "r-code-12",
               "tag": "astro-code",
               "attrs": {
                 "builder-data-element": "code"
@@ -1057,57 +1057,42 @@
               "html": "<Header slot=\"header\" />"
             },
             {
-              "id": "r-code-2",
+              "id": "r-code-13",
               "tag": "astro-code",
               "attrs": {
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<Banner title=\"About Us\" />"
+              "html": "<Banner title=\"Meet Our Team\" />"
             },
             {
-              "id": "r-code-3",
-              "tag": "astro-code",
-              "attrs": {
-                "builder-data-element": "code"
-              },
-              "children": [],
-              "html": "<!-- Story -->"
-            },
-            {
-              "id": "r-section-4",
+              "id": "r-section-14",
               "tag": "section",
               "classes": [
                 "py-section"
               ],
               "children": [
                 {
-                  "id": "r-code-32b",
-                  "tag": "astro-code",
-                  "attrs": {
-                    "builder-data-element": "code",
-                    "data-open": "<div\n      class:list={[\n        'mx-auto grid max-w-site grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:gap-14',\n        aboutImage && 'lg:grid-cols-2',\n      ]}\n    >",
-                    "data-close": "</div>"
-                  },
+                  "id": "r-div-15",
+                  "tag": "div",
+                  "classes": [
+                    "mx-auto",
+                    "max-w-site",
+                    "px-4",
+                    "sm:px-6"
+                  ],
                   "children": [
                     {
-                      "id": "r-code-325",
-                      "tag": "astro-code",
-                      "attrs": {
-                        "builder-data-element": "code"
-                      },
-                      "children": [],
-                      "html": "{aboutImage && (\n        <div class=\"overflow-hidden rounded-lg shadow-lg\">\n          <Image\n            src={aboutImage}\n            alt={`${brand.name} supporting a customer application`}\n            width={800}\n            height={600}\n            loading=\"lazy\"\n            class=\"size-full object-cover\"\n          />\n        </div>\n      )}"
-                    },
-                    {
-                      "id": "r-div-326",
+                      "id": "r-div-16",
                       "tag": "div",
                       "classes": [
-                        "space-y-5"
+                        "mx-auto",
+                        "max-w-2xl",
+                        "text-center"
                       ],
                       "children": [
                         {
-                          "id": "r-span-327",
+                          "id": "r-span-17",
                           "tag": "span",
                           "classes": [
                             "text-topper",
@@ -1116,46 +1101,82 @@
                             "tracking-widest",
                             "text-accent-ink"
                           ],
-                          "text": "Our Story"
+                          "text": "\n          {intro.topper}\n        "
                         },
                         {
-                          "id": "r-h2-328",
+                          "id": "r-h2-18",
                           "tag": "h2",
                           "classes": [
+                            "mt-3",
                             "font-heading",
                             "text-h2",
                             "font-bold",
                             "uppercase",
                             "text-text"
                           ],
-                          "text": "Built on relationships, driven by application expertise"
+                          "attrs": {
+                            "id": "territory-map-heading"
+                          },
+                          "text": "\n          {intro.heading}\n        "
                         },
                         {
-                          "id": "r-p-329",
+                          "id": "r-p-19",
                           "tag": "p",
                           "classes": [
-                            "text-text-muted",
-                            "leading-relaxed"
+                            "mt-4",
+                            "leading-relaxed",
+                            "text-text-muted"
                           ],
-                          "text": "\n          {brand.name} is an industrial manufacturers representative covering the\n          mid to southern Atlantic and Gulf Coast. We connect the manufacturers we\n          represent with the distributors and end users who need them — and we stay\n          involved long after the introduction.\n        "
-                        },
-                        {
-                          "id": "r-p-32a",
-                          "tag": "p",
-                          "classes": [
-                            "text-text-muted",
-                            "leading-relaxed"
-                          ],
-                          "text": "\n          Our work is supply chain intelligence, channel support, training and\n          product application: the detail work that lowers a customer's cost per\n          unit rather than simply moving a line item.\n        "
+                          "text": "{intro.lead}"
                         }
                       ]
+                    },
+                    {
+                      "id": "r-code-1a",
+                      "tag": "astro-code",
+                      "attrs": {
+                        "builder-data-element": "code"
+                      },
+                      "children": [],
+                      "html": "<TerritoryMap class=\"mt-12\" labelledBy=\"territory-map-heading\" />"
                     }
                   ]
                 }
               ]
             },
             {
-              "id": "r-code-d",
+              "id": "r-section-1b",
+              "tag": "section",
+              "classes": [
+                "bg-surface",
+                "py-section"
+              ],
+              "children": [
+                {
+                  "id": "r-div-1c",
+                  "tag": "div",
+                  "classes": [
+                    "mx-auto",
+                    "max-w-site",
+                    "px-4",
+                    "sm:px-6"
+                  ],
+                  "children": [
+                    {
+                      "id": "r-code-1d",
+                      "tag": "astro-code",
+                      "attrs": {
+                        "builder-data-element": "code"
+                      },
+                      "children": [],
+                      "html": "{groupOrder.map((group) => {\n          const people = membersIn(group);\n          if (!people.length) return null;\n          return (\n            <div class=\"mb-14 last:mb-0\">\n              <h2 class=\"font-heading text-h3 font-bold uppercase text-text\">\n                {groupLabels[group]}\n              </h2>\n              <ul\n                class=\"mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4\"\n                role=\"list\"\n              >\n                {people.map((m) => {\n                  const covers = territoriesFor(m.slug);\n                  return (\n                    <li class=\"flex flex-col rounded-lg border border-border bg-background p-5 shadow-sm\">\n                      {m.portrait && (\n                        <Image\n                          src={m.portrait}\n                          alt=\"\"\n                          width={180}\n                          height={180}\n                          densities={[1, 2]}\n                          loading=\"lazy\"\n                          decoding=\"async\"\n                          class=\"mb-4 size-[112px] rounded-full object-cover ring-1 ring-border\"\n                        />\n                      )}\n                      <p class=\"font-heading text-lg font-bold leading-snug text-text\">\n                        {m.page ? (\n                          <a\n                            href={`/about/our-team/${m.slug}`}\n                            class=\"transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink\"\n                          >\n                            {m.name}\n                          </a>\n                        ) : (\n                          m.name\n                        )}\n                      </p>\n                      <p class=\"mt-1 text-sm text-text-muted\">{m.role}</p>\n\n                      {covers.length > 0 && (\n                        <p class=\"mt-3 text-sm leading-snug text-text-muted\">\n                          {covers.map((t) => t.short).join(' · ')}\n                        </p>\n                      )}\n\n                      <div class=\"mt-auto pt-4\">\n                        {m.phone ? (\n                          <a\n                            href={telHref(m.phone)}\n                            class=\"text-sm font-semibold text-primary transition-colors hover:text-primary-light\"\n                          >\n                            {formatPhone(m.phone)}\n                          </a>\n                        ) : (\n                          <a\n                            href={`tel:${client.phoneForTel}`}\n                            class=\"text-sm font-semibold text-primary transition-colors hover:text-primary-light\"\n                          >\n                            {client.phoneFormatted}\n                          </a>\n                        )}\n                      </div>\n                    </li>\n                  );\n                })}\n              </ul>\n            </div>\n          );\n        })}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "r-code-1e",
               "tag": "astro-code",
               "attrs": {
                 "builder-data-element": "code"
@@ -1164,7 +1185,7 @@
               "html": "<CTA />"
             },
             {
-              "id": "r-code-l",
+              "id": "r-code-1f",
               "tag": "astro-code",
               "attrs": {
                 "builder-data-element": "code"
@@ -1182,7 +1203,158 @@
           "rules": []
         }
       ],
-      "frontmatter": "import BaseLayout from '../layouts/BaseLayout.astro';\nimport Header from '../components/Header.astro';\nimport Footer from '../components/Footer.astro';\nimport Banner from '../components/Banner.astro';\nimport CTA from '../components/CTA.astro';\nimport { Image } from 'astro:assets';\nimport { brand } from '../config/brand';\nimport { aboutImage } from '../config/images';\n\n/**\n * The template's \"Meet the crew\" section listed three invented people\n * (John Smith / Maria Garcia / David Chen) with stock portraits, and the story\n * used handyman copy about homeowners. Both removed. Re-add a team section\n * with real names, roles and photos when they are available.\n */",
+      "frontmatter": "import { Image } from 'astro:assets';\nimport BaseLayout from '../../../layouts/BaseLayout.astro';\nimport Header from '../../../components/Header.astro';\nimport Footer from '../../../components/Footer.astro';\nimport Banner from '../../../components/Banner.astro';\nimport CTA from '../../../components/CTA.astro';\nimport TerritoryMap from '../../../components/TerritoryMap.astro';\nimport { brand } from '../../../config/brand';\nimport { client } from '../../../data/client';\nimport { groupOrder, groupLabels, membersIn, telHref, formatPhone } from '../../../data/team';\nimport { territoriesFor } from '../../../data/territories';\n\n/**\n * OUR TEAM\n *\n * The map is the main route here, as it is on the current site: find your\n * state, get your manager. The roster underneath is the same information as\n * text, which matters for anyone who cannot use the map and for the four\n * people who have no territory.\n *\n * Only territory managers have portraits — those are the only photographs the\n * client's site has. Everyone else gets a text card rather than a placeholder\n * silhouette, which would say nothing except that a photo is missing.\n */\n\nconst intro = {\n  topper: 'Who you will be working with',\n  heading: 'Meet our team',\n  lead:\n    'Every territory has a manager who knows its plants, its distributors and its applications. Find your state on the map to reach yours directly.',\n};",
+      "file": "own"
+    },
+    "about/pittman-industrial-marketing": {
+      "route": "about/pittman-industrial-marketing",
+      "title": "Pittman industrial marketing",
+      "root": [
+        {
+          "id": "r-code-11",
+          "tag": "astro-code",
+          "attrs": {
+            "builder-data-element": "code",
+            "data-open": "<BaseLayout title=\"About Pittman Industrial Marketing\" description={`Learn about ${brand.name} — the lines we represent, the territory we cover, and how we support the channel.`}>",
+            "data-close": "</BaseLayout>"
+          },
+          "children": [
+            {
+              "id": "r-code-o",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<Header slot=\"header\" />"
+            },
+            {
+              "id": "r-code-p",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<Banner title=\"About Pittman Industrial Marketing\" />"
+            },
+            {
+              "id": "r-code-q",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<!-- Story -->"
+            },
+            {
+              "id": "r-section-r",
+              "tag": "section",
+              "classes": [
+                "py-section"
+              ],
+              "children": [
+                {
+                  "id": "r-code-y",
+                  "tag": "astro-code",
+                  "attrs": {
+                    "builder-data-element": "code",
+                    "data-open": "<div\n      class:list={[\n        'mx-auto grid max-w-site grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:gap-14',\n        aboutImage && 'lg:grid-cols-2',\n      ]}\n    >",
+                    "data-close": "</div>"
+                  },
+                  "children": [
+                    {
+                      "id": "r-code-s",
+                      "tag": "astro-code",
+                      "attrs": {
+                        "builder-data-element": "code"
+                      },
+                      "children": [],
+                      "html": "{aboutImage && (\n        <div class=\"overflow-hidden rounded-lg shadow-lg\">\n          <Image\n            src={aboutImage}\n            alt={`${brand.name} supporting a customer application`}\n            width={800}\n            height={600}\n            loading=\"lazy\"\n            class=\"size-full object-cover\"\n          />\n        </div>\n      )}"
+                    },
+                    {
+                      "id": "r-div-t",
+                      "tag": "div",
+                      "classes": [
+                        "space-y-5"
+                      ],
+                      "children": [
+                        {
+                          "id": "r-span-u",
+                          "tag": "span",
+                          "classes": [
+                            "text-topper",
+                            "font-bold",
+                            "uppercase",
+                            "tracking-widest",
+                            "text-accent-ink"
+                          ],
+                          "text": "Our Story"
+                        },
+                        {
+                          "id": "r-h2-v",
+                          "tag": "h2",
+                          "classes": [
+                            "font-heading",
+                            "text-h2",
+                            "font-bold",
+                            "uppercase",
+                            "text-text"
+                          ],
+                          "text": "Built on relationships, driven by application expertise"
+                        },
+                        {
+                          "id": "r-p-w",
+                          "tag": "p",
+                          "classes": [
+                            "text-text-muted",
+                            "leading-relaxed"
+                          ],
+                          "text": "\n          {brand.name} is an industrial manufacturers representative covering the\n          mid to southern Atlantic and Gulf Coast. We connect the manufacturers we\n          represent with the distributors and end users who need them — and we stay\n          involved long after the introduction.\n        "
+                        },
+                        {
+                          "id": "r-p-x",
+                          "tag": "p",
+                          "classes": [
+                            "text-text-muted",
+                            "leading-relaxed"
+                          ],
+                          "text": "\n          Our work is supply chain intelligence, channel support, training and\n          product application: the detail work that lowers a customer's cost per\n          unit rather than simply moving a line item.\n        "
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "r-code-z",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<CTA />"
+            },
+            {
+              "id": "r-code-10",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<Footer slot=\"footer\" />"
+            }
+          ]
+        }
+      ],
+      "stylesheets": [
+        {
+          "id": "global",
+          "name": "Global",
+          "rules": []
+        }
+      ],
+      "frontmatter": "import BaseLayout from '../../layouts/BaseLayout.astro';\nimport Header from '../../components/Header.astro';\nimport Footer from '../../components/Footer.astro';\nimport Banner from '../../components/Banner.astro';\nimport CTA from '../../components/CTA.astro';\nimport { Image } from 'astro:assets';\nimport { brand } from '../../config/brand';\nimport { aboutImage } from '../../config/images';\n\n/**\n * The template's \"Meet the crew\" section listed three invented people\n * (John Smith / Maria Garcia / David Chen) with stock portraits, and the story\n * used handyman copy about homeowners. Both removed. Re-add a team section\n * with real names, roles and photos when they are available.\n */",
       "file": "own"
     },
     "blog/index": {
@@ -1363,362 +1535,7 @@
                             "builder-data-element": "code"
                           },
                           "children": [],
-                          "html": "<!--\n          Revealed by the script at the foot of this file when the handler\n          sends the visitor back with ?error. It cannot be rendered server-side\n          because this page is static HTML: there is no request to read the\n          query string from. It names the phone number and address on purpose,\n          so a failure is a detour rather than a dead end.\n        -->"
-                        },
-                        {
-                          "id": "r-div-jk",
-                          "tag": "div",
-                          "classes": [
-                            "mb-6",
-                            "hidden",
-                            "rounded-md",
-                            "border",
-                            "border-accent-ink/40",
-                            "bg-accent/10",
-                            "p-4"
-                          ],
-                          "attrs": {
-                            "id": "contact-error",
-                            "role": "alert",
-                            "tabindex": "-1"
-                          },
-                          "children": [
-                            {
-                              "id": "r-p-jl",
-                              "tag": "p",
-                              "classes": [
-                                "text-sm",
-                                "font-bold",
-                                "text-text"
-                              ],
-                              "text": "That message didn&rsquo;t send."
-                            },
-                            {
-                              "id": "r-p-jm",
-                              "tag": "p",
-                              "classes": [
-                                "mt-1.5",
-                                "text-sm",
-                                "text-text-muted"
-                              ],
-                              "html": "\n            Something went wrong at our end — please try again. If it keeps failing, call\n            <a href={`tel:${client.phoneForTel}`} class=\"font-medium text-primary underline underline-offset-2\">{client.phoneFormatted}</a>\n            or email\n            <a href={`mailto:${client.email}`} class=\"font-medium text-primary underline underline-offset-2\">{client.email}</a>.\n          "
-                            }
-                          ]
-                        },
-                        {
-                          "id": "r-code-jn",
-                          "tag": "astro-code",
-                          "attrs": {
-                            "builder-data-element": "code"
-                          },
-                          "children": [],
-                          "html": "<!--\n          Posts to a Vercel serverless function (api/contact.js), NOT to\n          Netlify Forms, which is what carried this form before the move to\n          Vercel. The function redirects to /contact/success when the message\n          is away and back here with ?error=send when it is not, so the form\n          still needs no JavaScript in order to work.\n        -->"
-                        },
-                        {
-                          "id": "r-form-1u",
-                          "tag": "form",
-                          "classes": [
-                            "flex",
-                            "flex-col",
-                            "gap-5"
-                          ],
-                          "attrs": {
-                            "name": "contact",
-                            "method": "POST",
-                            "action": "/api/contact"
-                          },
-                          "children": [
-                            {
-                              "id": "r-code-jp",
-                              "tag": "astro-code",
-                              "attrs": {
-                                "builder-data-element": "code"
-                              },
-                              "children": [],
-                              "html": "<!--\n            Honeypot. Spam bots fill in every field they find; api/contact.js\n            drops any submission that arrives with a value in this one. Kept\n            from both sight and assistive tech.\n          -->"
-                            },
-                            {
-                              "id": "r-p-1w",
-                              "tag": "p",
-                              "classes": [
-                                "hidden"
-                              ],
-                              "attrs": {
-                                "aria-hidden": "true"
-                              },
-                              "children": [
-                                {
-                                  "id": "r-label-1x",
-                                  "tag": "label",
-                                  "text": "Leave this empty: ",
-                                  "children": [
-                                    {
-                                      "id": "r-input-1y",
-                                      "tag": "input",
-                                      "attrs": {
-                                        "name": "bot-field",
-                                        "tabindex": "-1",
-                                        "autocomplete": "off"
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "id": "r-label-1z",
-                              "tag": "label",
-                              "classes": [
-                                "flex",
-                                "flex-col",
-                                "gap-1.5"
-                              ],
-                              "children": [
-                                {
-                                  "id": "r-span-20",
-                                  "tag": "span",
-                                  "classes": [
-                                    "text-sm",
-                                    "font-medium",
-                                    "text-text"
-                                  ],
-                                  "text": "Name ",
-                                  "children": [
-                                    {
-                                      "id": "r-span-21",
-                                      "tag": "span",
-                                      "classes": [
-                                        "text-accent-ink"
-                                      ],
-                                      "attrs": {
-                                        "aria-hidden": "true"
-                                      },
-                                      "text": "*"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "id": "r-input-22",
-                                  "tag": "input",
-                                  "classes": [
-                                    "min-h-[44px]",
-                                    "rounded-md",
-                                    "border",
-                                    "border-border",
-                                    "bg-background",
-                                    "px-4",
-                                    "py-2.5",
-                                    "text-text",
-                                    "transition-colors",
-                                    "focus:border-primary",
-                                    "focus:outline-none",
-                                    "focus:ring-2",
-                                    "focus:ring-primary/20"
-                                  ],
-                                  "attrs": {
-                                    "type": "text",
-                                    "name": "name",
-                                    "required": "",
-                                    "autocomplete": "name"
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "id": "r-label-23",
-                              "tag": "label",
-                              "classes": [
-                                "flex",
-                                "flex-col",
-                                "gap-1.5"
-                              ],
-                              "children": [
-                                {
-                                  "id": "r-span-24",
-                                  "tag": "span",
-                                  "classes": [
-                                    "text-sm",
-                                    "font-medium",
-                                    "text-text"
-                                  ],
-                                  "text": "Email ",
-                                  "children": [
-                                    {
-                                      "id": "r-span-25",
-                                      "tag": "span",
-                                      "classes": [
-                                        "text-accent-ink"
-                                      ],
-                                      "attrs": {
-                                        "aria-hidden": "true"
-                                      },
-                                      "text": "*"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "id": "r-input-26",
-                                  "tag": "input",
-                                  "classes": [
-                                    "min-h-[44px]",
-                                    "rounded-md",
-                                    "border",
-                                    "border-border",
-                                    "bg-background",
-                                    "px-4",
-                                    "py-2.5",
-                                    "text-text",
-                                    "transition-colors",
-                                    "focus:border-primary",
-                                    "focus:outline-none",
-                                    "focus:ring-2",
-                                    "focus:ring-primary/20"
-                                  ],
-                                  "attrs": {
-                                    "type": "email",
-                                    "name": "email",
-                                    "required": "",
-                                    "autocomplete": "email"
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "id": "r-label-27",
-                              "tag": "label",
-                              "classes": [
-                                "flex",
-                                "flex-col",
-                                "gap-1.5"
-                              ],
-                              "children": [
-                                {
-                                  "id": "r-span-28",
-                                  "tag": "span",
-                                  "classes": [
-                                    "text-sm",
-                                    "font-medium",
-                                    "text-text"
-                                  ],
-                                  "text": "Phone"
-                                },
-                                {
-                                  "id": "r-input-29",
-                                  "tag": "input",
-                                  "classes": [
-                                    "min-h-[44px]",
-                                    "rounded-md",
-                                    "border",
-                                    "border-border",
-                                    "bg-background",
-                                    "px-4",
-                                    "py-2.5",
-                                    "text-text",
-                                    "transition-colors",
-                                    "focus:border-primary",
-                                    "focus:outline-none",
-                                    "focus:ring-2",
-                                    "focus:ring-primary/20"
-                                  ],
-                                  "attrs": {
-                                    "type": "tel",
-                                    "name": "phone",
-                                    "autocomplete": "tel",
-                                    "inputmode": "tel"
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "id": "r-label-2a",
-                              "tag": "label",
-                              "classes": [
-                                "flex",
-                                "flex-col",
-                                "gap-1.5"
-                              ],
-                              "children": [
-                                {
-                                  "id": "r-span-2b",
-                                  "tag": "span",
-                                  "classes": [
-                                    "text-sm",
-                                    "font-medium",
-                                    "text-text"
-                                  ],
-                                  "text": "Message ",
-                                  "children": [
-                                    {
-                                      "id": "r-span-2c",
-                                      "tag": "span",
-                                      "classes": [
-                                        "text-accent-ink"
-                                      ],
-                                      "attrs": {
-                                        "aria-hidden": "true"
-                                      },
-                                      "text": "*"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "id": "r-textarea-2d",
-                                  "tag": "textarea",
-                                  "classes": [
-                                    "min-h-[120px]",
-                                    "rounded-md",
-                                    "border",
-                                    "border-border",
-                                    "bg-background",
-                                    "px-4",
-                                    "py-2.5",
-                                    "text-text",
-                                    "transition-colors",
-                                    "focus:border-primary",
-                                    "focus:outline-none",
-                                    "focus:ring-2",
-                                    "focus:ring-primary/20",
-                                    "resize-y"
-                                  ],
-                                  "attrs": {
-                                    "name": "message",
-                                    "rows": "5",
-                                    "required": ""
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "id": "r-button-2e",
-                              "tag": "button",
-                              "classes": [
-                                "mt-2",
-                                "inline-flex",
-                                "min-h-[44px]",
-                                "cursor-pointer",
-                                "items-center",
-                                "justify-center",
-                                "self-start",
-                                "rounded-md",
-                                "bg-accent",
-                                "px-8",
-                                "py-3",
-                                "text-base",
-                                "font-bold",
-                                "text-accent-fg",
-                                "shadow-sm",
-                                "transition-opacity",
-                                "hover:opacity-90",
-                                "focus-visible:outline-2",
-                                "focus-visible:outline-offset-2",
-                                "focus-visible:outline-accent-ink"
-                              ],
-                              "attrs": {
-                                "type": "submit"
-                              },
-                              "text": "\n            Send Message\n          "
-                            }
-                          ]
+                          "html": "<ContactForm returnTo=\"/contact/\" />"
                         }
                       ]
                     },
@@ -1864,15 +1681,6 @@
               "html": "<Footer slot=\"footer\" />"
             }
           ]
-        },
-        {
-          "id": "r-code-ma",
-          "tag": "astro-code",
-          "attrs": {
-            "builder-data-element": "code"
-          },
-          "children": [],
-          "html": "<script>\n  /**\n   * Show the failure notice when api/contact.js has sent the visitor back\n   * with ?error. This page is static, so the query string can only be read\n   * here, in the browser.\n   *\n   * Focus moves to the notice rather than merely scrolling to it: the visitor\n   * pressed Send and arrived somewhere new, so a screen reader needs to be\n   * told why, and a sighted visitor needs their eye taken to it.\n   */\n  function syncContactError() {\n    const alert = document.getElementById('contact-error');\n    if (!alert) return;\n\n    const failed = new URLSearchParams(window.location.search).has('error');\n    alert.classList.toggle('hidden', !failed);\n    if (failed) alert.focus();\n  }\n\n  syncContactError();\n  document.addEventListener('astro:after-swap', syncContactError);\n</script>"
         }
       ],
       "stylesheets": [
@@ -1882,7 +1690,7 @@
           "rules": []
         }
       ],
-      "frontmatter": "import BaseLayout from '../../layouts/BaseLayout.astro';\nimport Header from '../../components/Header.astro';\nimport Footer from '../../components/Footer.astro';\nimport Banner from '../../components/Banner.astro';\nimport { brand, brandNameSentence } from '../../config/brand';\nimport { client } from '../../data/client';",
+      "frontmatter": "import BaseLayout from '../../layouts/BaseLayout.astro';\nimport Header from '../../components/Header.astro';\nimport Footer from '../../components/Footer.astro';\nimport Banner from '../../components/Banner.astro';\nimport ContactForm from '../../components/ContactForm.astro';\nimport { brand, brandNameSentence } from '../../config/brand';\nimport { client } from '../../data/client';",
       "file": "own"
     },
     "contact/success": {
@@ -2615,9 +2423,10 @@
   "emitted": {
     "src/components/Hero.astro": "8fdaac9b8ca13b9a+",
     "src/layouts/BaseLayout.astro": "d521e338c3cf8aa6+",
-    "src/pages/about.astro": "8d88ab44a4595c99+",
+    "src/pages/about/our-team/index.astro": "d4a76fa35d2a3fb6+",
+    "src/pages/about/pittman-industrial-marketing.astro": "32596b2f457d5da5+",
     "src/pages/blog/index.astro": "d027caf3bfd4debd+",
-    "src/pages/contact/index.astro": "c90831bb01c532c8+",
+    "src/pages/contact/index.astro": "99824f12e03b8f3e+",
     "src/pages/contact/success.astro": "32f9259b7e311836+",
     "src/pages/index.astro": "7b14583c8e69b3ea+",
     "src/pages/manufacturers.astro": "f3bdfbfd43759ac5+",
