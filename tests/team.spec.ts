@@ -434,4 +434,54 @@ test.describe('Team page', () => {
       await expect(to, `${href} should post its own slug`).toHaveValue(slug!);
     }
   });
+  test('everyone on the roster has their bio, and the long ones keep their paragraphs', async ({
+    page,
+  }) => {
+    // The bios were missed in the first pass: six of the eight people were
+    // migrated with a photo, a phone number and a form, and no introduction.
+    // Nothing failed, the pages just read as stubs — which is exactly the kind
+    // of omission a build cannot see, so it is asserted here instead.
+    //
+    // The paragraph count matters as much as the text. The bio field was a
+    // single string to begin with, and Jeremy's four paragraphs and John's
+    // three flattened into one unbroken block. Counting them catches a
+    // regression to that shape, which still builds and still reads as prose.
+    const EXPECTED: Record<string, { paragraphs: number; opens: string }> = {
+      'john-pittman': { paragraphs: 3, opens: 'John joined the business' },
+      'jeremy-roberts': { paragraphs: 4, opens: 'Jeremy Roberts is our Alabama' },
+      'amanda-hudson': { paragraphs: 1, opens: 'Amanda is our office manager' },
+      'liz-pittman': { paragraphs: 1, opens: 'Liz has been with Pittman since 2007' },
+      'anna-roberts': { paragraphs: 1, opens: 'Anna has been with Pittman since 2014' },
+      'tom-ferone': { paragraphs: 1, opens: 'Tom Ferone covers Virginia' },
+      'kj-sinclair': { paragraphs: 1, opens: 'KJ Sinclair serves as our territory manager' },
+      'dave-thompson': { paragraphs: 1, opens: 'David Thompson is our Territory Manager' },
+    };
+
+    // Everyone with a page has to appear in the table above, so adding someone
+    // and forgetting their bio fails here rather than shipping a stub page.
+    await page.goto(TEAM);
+    const slugs = await page.evaluate(() => [
+      ...new Set(
+        [...document.querySelectorAll('li a[href^="/about/our-team/"]')].map(
+          (a) => a.getAttribute('href')?.split('/').pop() ?? '',
+        ),
+      ),
+    ]);
+    expect(slugs.sort(), 'everyone on the roster needs a bio listed here').toEqual(
+      Object.keys(EXPECTED).sort(),
+    );
+
+    for (const [slug, want] of Object.entries(EXPECTED)) {
+      await page.goto(`${TEAM}/${slug}`);
+      const paragraphs = page.locator('main div.space-y-5 > p');
+      await expect(paragraphs, `${slug} bio paragraphs`).toHaveCount(want.paragraphs);
+      await expect(paragraphs.first(), `${slug} bio opening`).toContainText(want.opens);
+
+      // A paragraph rendered as "[object Object]" or left empty would still
+      // pass a count, so each one has to carry real prose.
+      for (const text of await paragraphs.allInnerTexts()) {
+        expect(text.trim().length, `${slug} has an empty bio paragraph`).toBeGreaterThan(40);
+      }
+    }
+  });
 });

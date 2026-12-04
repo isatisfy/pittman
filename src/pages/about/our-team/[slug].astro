@@ -121,7 +121,11 @@ const territorySentence = covers.length
       <div class="lg:col-span-3">
         {
           member.bio && (
-            <p class="mb-10 text-lg leading-relaxed text-text-muted">{member.bio}</p>
+            <div class="mb-10 space-y-5">
+              {member.bio.map((paragraph) => (
+                <p class="text-lg leading-relaxed text-text-muted">{paragraph}</p>
+              ))}
+            </div>
           )
         }
 
