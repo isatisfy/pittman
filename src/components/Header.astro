@@ -4,17 +4,44 @@ import { brand } from '../config/brand';
 import { client } from '../data/client';
 import { logoImage } from '../config/images';
 
-const nav = [
-  { label: 'Home',     href: '/' },
-  { label: 'About',    href: '/about' },
+/**
+ * `match` is the path PREFIX that counts as "you are here", where that differs
+ * from the link's own href. About links to one of its children, so without it
+ * the About item would go unhighlighted on /about/our-team. Everything else
+ * matches on its own href.
+ */
+interface NavLink {
+  label: string;
+  href: string;
+  match?: string;
+  children?: { label: string; href: string }[];
+}
+
+const nav: NavLink[] = [
+  { label: 'Home', href: '/' },
+  {
+    label: 'About',
+    href: '/about/pittman-industrial-marketing',
+    match: '/about',
+    children: [
+      { label: 'About Pittman Industrial', href: '/about/pittman-industrial-marketing' },
+      { label: 'Meet Our Team', href: '/about/our-team' },
+    ],
+  },
   { label: 'Products', href: '/products' },
   { label: 'Services', href: '/services' },
   { label: 'Manufacturers', href: '/manufacturers' },
-  { label: 'Blog',     href: '/blog' },
-  { label: 'Contact',  href: '/contact' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 const currentPath = Astro.url.pathname;
+
+/** Kept identical to syncActiveLinks() in the script below. */
+const isActive = (item: { href: string; match?: string }, path: string) => {
+  const base = item.match ?? item.href;
+  return base === '/' ? path === '/' : path === base || path.startsWith(`${base}/`);
+};
 ---
 
 <!--
@@ -46,24 +73,64 @@ const currentPath = Astro.url.pathname;
     </a>
 
     <!-- Desktop nav -->
-    <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
-      {nav.map(({ label, href }) => {
-        const isActive = currentPath === href || (href !== '/' && currentPath.startsWith(href));
-        return (
-          <a
-            href={href}
-            aria-current={isActive ? 'page' : undefined}
-            class:list={[
-              'rounded-md px-3 py-2 text-sm font-medium transition-colors',
-              isActive
-                ? 'bg-primary/10 text-primary'
-                : 'text-text-muted hover:text-text',
-            ]}
-          >
-            {label}
-          </a>
-        );
-      })}
+    <nav class="hidden lg:block" aria-label="Primary navigation">
+      <ul class="flex items-center gap-1" role="list">
+        {
+          nav.map((item) => {
+            const active = isActive(item, currentPath);
+            return (
+              <li class:list={['nav-item', item.children && 'relative']}>
+                <a
+                  href={item.href}
+                  data-match={item.match}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                    active ? 'bg-primary/10 text-primary' : 'text-text-muted hover:text-text',
+                  ]}
+                >
+                  {item.label}
+                  {item.children && (
+                    <svg
+                      class="size-3.5 opacity-70"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  )}
+                </a>
+
+                {item.children && (
+                  <ul class="submenu" role="list">
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          aria-current={isActive(child, currentPath) ? 'page' : undefined}
+                          class:list={[
+                            'block whitespace-nowrap rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
+                            isActive(child, currentPath)
+                              ? 'bg-primary/10 text-primary'
+                              : 'text-text-muted hover:bg-surface hover:text-text',
+                          ]}
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
     </nav>
 
     <!-- Desktop CTA + phone -->
@@ -110,23 +177,57 @@ const currentPath = Astro.url.pathname;
     id="mobile-menu"
     class="hidden border-t border-border bg-background px-4 pb-6 pt-2 lg:hidden"
   >
-    <nav class="flex flex-col gap-1" aria-label="Mobile navigation">
-      {nav.map(({ label, href }) => {
-        const isActive = currentPath === href || (href !== '/' && currentPath.startsWith(href));
-        return (
-          <a
-            href={href}
-            class:list={[
-              'rounded-md px-3 py-3 text-base font-medium transition-colors',
-              isActive
-                ? 'bg-primary/10 text-primary'
-                : 'text-text-muted hover:text-text hover:bg-surface',
-            ]}
-          >
-            {label}
-          </a>
-        );
-      })}
+    <!--
+      No disclosure to tap open here: the sub-items are simply listed, indented,
+      under their parent. A hover menu has nothing to hover on a phone, and
+      hiding two links behind an extra tap to mirror the desktop shape would
+      make the small screen the harder one to use.
+    -->
+    <nav aria-label="Mobile navigation">
+      <ul class="flex flex-col gap-1" role="list">
+        {
+          nav.map((item) => {
+            const active = isActive(item, currentPath);
+            return (
+              <li>
+                <a
+                  href={item.href}
+                  data-match={item.match}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'block rounded-md px-3 py-3 text-base font-medium transition-colors',
+                    active
+                      ? 'bg-primary/10 text-primary'
+                      : 'text-text-muted hover:bg-surface hover:text-text',
+                  ]}
+                >
+                  {item.label}
+                </a>
+                {item.children && (
+                  <ul class="mt-1 flex flex-col gap-1 border-l border-border pl-3 ml-3" role="list">
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          aria-current={isActive(child, currentPath) ? 'page' : undefined}
+                          class:list={[
+                            'block rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
+                            isActive(child, currentPath)
+                              ? 'bg-primary/10 text-primary'
+                              : 'text-text-muted hover:bg-surface hover:text-text',
+                          ]}
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
     </nav>
 
     <div class="mt-4 flex flex-col gap-3 border-t border-border pt-4">
@@ -152,9 +253,45 @@ const currentPath = Astro.url.pathname;
   </div>
 </header>
 
+<style>
+  /*
+    The About dropdown. Opening on :hover AND :focus-within is what makes it
+    work without JavaScript for a keyboard: tabbing to the parent link opens
+    the panel, which is what lets the next Tab reach the links inside it.
+    Without focus-within they would be display:none and unreachable.
+
+    WCAG 1.4.13 wants content shown on hover to be hoverable, persistent and
+    dismissible. The first two come free here - the panel sits directly under
+    its trigger with no gap to cross, and stays while either is hovered or
+    focused. Dismissible is the one part that needs script; see below.
+  */
+  .submenu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    display: none;
+    min-width: 14rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background-color: var(--color-background);
+    box-shadow: 0 10px 24px -8px rgb(15 23 42 / 0.22);
+  }
+
+  .nav-item:hover > .submenu,
+  .nav-item:focus-within > .submenu {
+    display: block;
+  }
+
+  /* Set while Escape is dismissing the panel, and cleared on the next move. */
+  .nav-item[data-dismissed='true'] > .submenu {
+    display: none;
+  }
+</style>
+
 <script>
   /**
-   * The mobile drawer, and the highlight on the current page's nav link.
+   * The mobile drawer, the active-link highlight, and Escape for the dropdown.
    *
    * WHY THIS IS SHAPED THE WAY IT IS
    * The header is transition:persist, so on a client-side navigation Astro
@@ -173,7 +310,7 @@ const currentPath = Astro.url.pathname;
   (() => {
     const ACTIVE = ['bg-primary/10', 'text-primary'];
     const INACTIVE_DESKTOP = ['text-text-muted', 'hover:text-text'];
-    const INACTIVE_MOBILE = ['text-text-muted', 'hover:text-text', 'hover:bg-surface'];
+    const INACTIVE_SUB = ['text-text-muted', 'hover:bg-surface', 'hover:text-text'];
 
     const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
 
@@ -212,20 +349,48 @@ const currentPath = Astro.url.pathname;
       if (!p) return;
       const path = window.location.pathname;
 
-      // Same rule as the server-rendered pass in this component's frontmatter.
-      // Keep the two in step, or the highlight will shift on first navigation.
-      const isActive = (link: Element) => {
-        const href = link.getAttribute('href') || '';
-        return href === path || (href !== '/' && path.startsWith(href));
+      /**
+       * Same rule as the frontmatter's isActive(). data-match carries the
+       * prefix for a link whose own href is not what "you are here" means -
+       * About points at one of its children but should light up anywhere
+       * under /about. Keep the two in step or the highlight will shift on
+       * the first client-side navigation.
+       */
+      const activeFor = (link: Element) => {
+        const base = link.getAttribute('data-match') || link.getAttribute('href') || '';
+        if (base === '/') return path === '/';
+        return path === base || path.startsWith(`${base}/`);
       };
 
       p.header
-        .querySelectorAll('nav[aria-label="Primary navigation"] a')
-        .forEach((link) => mark(link, isActive(link), INACTIVE_DESKTOP));
+        .querySelectorAll('nav[aria-label="Primary navigation"] > ul > li > a')
+        .forEach((link) => mark(link, activeFor(link), INACTIVE_DESKTOP));
 
       p.header
-        .querySelectorAll('#mobile-menu nav a')
-        .forEach((link) => mark(link, isActive(link), INACTIVE_MOBILE));
+        .querySelectorAll('.submenu a, #mobile-menu nav a')
+        .forEach((link) => mark(link, activeFor(link), INACTIVE_SUB));
+    }
+
+    /**
+     * Escape closes the dropdown — the "dismissible" half of WCAG 1.4.13,
+     * which CSS alone cannot do. The flag is cleared as soon as the pointer
+     * or focus leaves, so the menu is ready to open again straight after.
+     */
+    function wireDismiss(header: Element) {
+      header.addEventListener('keydown', (event) => {
+        if ((event as KeyboardEvent).key !== 'Escape') return;
+        const open = (event.target as Element)?.closest?.('.nav-item');
+        if (!open) return;
+        open.setAttribute('data-dismissed', 'true');
+        // Move focus out of the panel, or it stays open via :focus-within.
+        (open.querySelector('a') as HTMLAnchorElement | null)?.focus();
+      });
+      for (const type of ['pointerleave', 'focusout']) {
+        header.addEventListener(type, (event) => {
+          const item = (event.target as Element)?.closest?.('.nav-item');
+          if (item) item.removeAttribute('data-dismissed');
+        });
+      }
     }
 
     /**
@@ -251,6 +416,8 @@ const currentPath = Astro.url.pathname;
           if (!(target instanceof Element)) return;
           if (target.closest('a[href]')) setMenuOpen(false);
         });
+
+        wireDismiss(p.header);
       }
 
       setMenuOpen(false);

@@ -28,7 +28,8 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:perf": "playwright test tests/performance.spec.ts",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "generate:map": "node scripts/generate-territory-map.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.1",
@@ -39,7 +40,11 @@
     "tailwindcss": "^4.2.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.58.2"
+    "@playwright/test": "^1.58.2",
+    "d3-geo": "^3.1.2",
+    "polygon-clipping": "^0.15.7",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1"
   },
   "overrides": {
     "vite": "^7.3.2"

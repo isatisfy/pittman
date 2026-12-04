@@ -5,14 +5,33 @@ interface Props {
 
 const { title } = Astro.props;
 
+/**
+ * Crumbs are derived from the path, which assumes every ancestor segment is
+ * itself a page. /about is not: it is a redirect handled by the host, so the
+ * derived link would 404 in `npm run preview` and — because prefetch is on for
+ * links in the viewport — fetch a 404 on every page under it in production
+ * too. Point it at the real page instead.
+ */
+const HREF_OVERRIDES: Record<string, string> = {
+  '/about': '/about/pittman-industrial-marketing',
+};
+
 const segments = Astro.url.pathname
   .split('/')
   .filter(Boolean)
-  .map((seg, i, arr) => ({
-    label: seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-    href: '/' + arr.slice(0, i + 1).join('/'),
-    isLast: i === arr.length - 1,
-  }));
+  .map((seg, i, arr) => {
+    const href = '/' + arr.slice(0, i + 1).join('/');
+    return {
+      // Title-casing a slug gets names wrong ("kj-sinclair" becomes "Kj
+      // Sinclair"), so the last crumb uses the page's own title instead.
+      label:
+        i === arr.length - 1
+          ? title
+          : seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      href: HREF_OVERRIDES[href] ?? href,
+      isLast: i === arr.length - 1,
+    };
+  });
 ---
 
 <section class="bg-primary py-14 sm:py-16 lg:py-20">

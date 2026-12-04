@@ -22,7 +22,17 @@ import { test, expect, type Page } from '@playwright/test';
  *     and only reachable to click, at the bottom of the page.
  */
 
-const PAGES = ['/about', '/products', '/services', '/manufacturers', '/blog', '/contact'];
+// Every page the footer links to. /about is not among them: it is a host-level
+// redirect (see vercel.json), so it is not a page the build emits.
+const PAGES = [
+  '/about/pittman-industrial-marketing',
+  '/about/our-team',
+  '/products',
+  '/services',
+  '/manufacturers',
+  '/blog',
+  '/contact',
+];
 
 /** Where the page could be scrolled to at most. 0 means it does not scroll. */
 async function metrics(page: Page) {
@@ -67,7 +77,7 @@ test.describe('Scroll position after navigation', () => {
   });
 
   test('the footer brand link lands at the top of the homepage', async ({ page }) => {
-    await page.goto('/about');
+    await page.goto('/about/pittman-industrial-marketing');
     await scrollToBottom(page);
     await page.locator('footer a[href="/"]').first().click();
     await expectAtTop(page, '/');
@@ -76,7 +86,7 @@ test.describe('Scroll position after navigation', () => {
   test('a header link from the bottom of the page lands at the top', async ({ page }) => {
     // The header is persisted and gets the same focus restore, but it is
     // sticky at the top so it never had the bug. Kept so that stays true.
-    await page.goto('/about');
+    await page.goto('/about/pittman-industrial-marketing');
     await scrollToBottom(page);
     await page.click('header nav[aria-label="Primary navigation"] a[href="/services"]');
     await expectAtTop(page, '/services');

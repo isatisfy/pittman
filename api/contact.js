@@ -25,6 +25,27 @@
  *                       sender, NOT the person who filled in the form.
  *   CONTACT_TO_EMAIL    optional. Defaults to the address below.
  *
+ *   CONTACT_TO_<SLUG>   one per team member who has their own contact page,
+ *                       with the slug upper-cased and hyphens as underscores:
+ *                         CONTACT_TO_JEREMY_ROBERTS
+ *                         CONTACT_TO_TOM_FERONE
+ *                         CONTACT_TO_KJ_SINCLAIR
+ *                         CONTACT_TO_DAVE_THOMPSON
+ *                       Add one when a territory is reassigned to someone new.
+ *
+ * HOW THE RECIPIENT IS CHOSEN
+ * The form posts a team member's SLUG, never an address, and the only thing
+ * this does with it is look up an environment variable whose name it builds
+ * from a strictly sanitised version of it. So the set of addresses that can
+ * ever be reached is exactly the set configured in Vercel: a tampered slug
+ * cannot send mail anywhere of the sender's choosing.
+ *
+ * The WordPress site this replaces chose the recipient from a ?salesman= query
+ * parameter echoed into the form unvalidated, and five map regions passed five
+ * differently-spelled values with nothing checking them. An unrecognised slug
+ * here goes to the main inbox WITH a line saying who it was meant for, because
+ * a misrouted lead someone can forward beats a lost one.
+ *
  * Missing configuration is treated as a FAILURE, never as a quiet success.
  * That is the whole lesson of the Netlify Forms trap this replaces: a contact
  * form that looks like it worked is worse than one that visibly did not.
@@ -42,8 +63,15 @@ const DEFAULT_TO = 'info@pittmanindustrial.com';
 /** Page shown after a successful send. A real page in src/pages, not generated here. */
 const SUCCESS_PATH = '/contact/success';
 
-/** Back to the form. The ?error is read by a small script on the contact page. */
-const ERROR_PATH = '/contact/?error=send';
+/**
+ * Where to send someone back to when we cannot tell which form they used —
+ * the body was unreadable, say. Normal failures go back to the page the form
+ * was actually on, which it posts as `return_to`.
+ */
+const DEFAULT_RETURN_PATH = '/contact/';
+
+/** Back to the form. The ?error is read by a small script beside the form. */
+const ERROR_PATH = `${DEFAULT_RETURN_PATH}?error=send`;
 
 /** Refuse absurd payloads before doing any work. A real message is a few KB. */
 const MAX_BODY_BYTES = 64 * 1024;
@@ -65,8 +93,13 @@ export default async function handler(req, res) {
   const name = (fields.get('name') || '').trim();
   const email = (fields.get('email') || '').trim();
   const phone = (fields.get('phone') || '').trim();
+  const company = (fields.get('company') || '').trim();
   const message = (fields.get('message') || '').trim();
   const honeypot = (fields.get('bot-field') || '').trim();
+
+  // Where to send the visitor back to if this fails, so a manager's page
+  // returns to that page rather than dumping them on the general form.
+  const errorPath = `${safeReturnPath(fields.get('return_to'))}?error=send`;
 
   // Spam bots fill in every field they find, including the hidden one. Send
   // them to the success page: telling them they were caught only teaches them
@@ -79,10 +112,10 @@ export default async function handler(req, res) {
   // The browser enforces `required` too, but a POST can arrive from anywhere.
   if (!name || !email || !message || !looksLikeEmail(email)) {
     console.warn('[contact] rejected: missing or malformed fields');
-    return redirect(res, ERROR_PATH);
+    return redirect(res, errorPath);
   }
 
-  const to = process.env.CONTACT_TO_EMAIL || DEFAULT_TO;
+  const { to, intendedFor } = resolveRecipient(fields.get('to'));
   const from = process.env.CONTACT_FROM_EMAIL;
   const apiKey = process.env.RESEND_API_KEY;
 
@@ -95,17 +128,68 @@ export default async function handler(req, res) {
         `CONTACT_FROM_EMAIL ${from ? 'present' : 'MISSING'}. ` +
         'Set both in Vercel then redeploy.',
     );
-    return redirect(res, ERROR_PATH);
+    return redirect(res, errorPath);
   }
 
   try {
-    await sendEmail({ apiKey, from, to, name, email, phone, message });
+    await sendEmail({ apiKey, from, to, name, email, phone, company, message, intendedFor });
   } catch (err) {
     console.error('[contact] send failed:', err);
-    return redirect(res, ERROR_PATH);
+    return redirect(res, errorPath);
   }
 
   return redirect(res, SUCCESS_PATH);
+}
+
+/**
+ * Turn the posted slug into a real address.
+ *
+ * The slug never reaches an address directly: it is sanitised to the shape a
+ * slug is allowed to have, turned into an environment variable NAME, and that
+ * variable is read. Anything unrecognised falls through to the main inbox,
+ * carrying a note of who it was meant for so the office can forward it.
+ */
+function resolveRecipient(rawSlug) {
+  const fallback = process.env.CONTACT_TO_EMAIL || DEFAULT_TO;
+  const slug = typeof rawSlug === 'string' ? rawSlug.trim().toLowerCase() : '';
+
+  if (!slug) return { to: fallback, intendedFor: null };
+
+  // Strict: lowercase letters, digits and hyphens, and short. This is what
+  // stops the slug being used to go fishing through the environment.
+  if (!/^[a-z][a-z0-9-]{0,40}$/.test(slug)) {
+    console.warn('[contact] ignoring malformed "to" value, using the main inbox');
+    return { to: fallback, intendedFor: null };
+  }
+
+  const address = process.env[`CONTACT_TO_${slug.toUpperCase().replace(/-/g, '_')}`];
+  if (!address) {
+    console.warn(
+      `[contact] no CONTACT_TO_${slug.toUpperCase().replace(/-/g, '_')} is set — ` +
+        `sending to ${fallback} and noting it was meant for "${slug}".`,
+    );
+    return { to: fallback, intendedFor: slug };
+  }
+
+  return { to: address, intendedFor: null };
+}
+
+/**
+ * Only ever an absolute path on this site.
+ *
+ * The form supplies this, so without the check it would be an open redirect:
+ * a crafted POST could bounce someone to another site carrying this site's
+ * name in the referrer. Anything that is not a plain "/..." path — including
+ * "//evil.example" and "https://…" — is discarded for the contact page.
+ */
+function safeReturnPath(value) {
+  if (typeof value !== 'string') return DEFAULT_RETURN_PATH;
+  const path = value.trim();
+  if (!path.startsWith('/') || path.startsWith('//')) return DEFAULT_RETURN_PATH;
+  if (/[\x00-\x1f\s]/.test(path)) return DEFAULT_RETURN_PATH;
+  // Strip any query or fragment: this function's job is to supply the path,
+  // and ?error=send is appended by the caller.
+  return path.split(/[?#]/)[0] || DEFAULT_RETURN_PATH;
 }
 
 /**
@@ -114,11 +198,22 @@ export default async function handler(req, res) {
  * reply_to is the point of this: it is set to whoever filled in the form, so
  * hitting reply in the inbox answers the customer rather than the website.
  */
-async function sendEmail({ apiKey, from, to, name, email, phone, message }) {
+async function sendEmail({ apiKey, from, to, name, email, phone, company, message, intendedFor }) {
+  // Only set when the slug did not resolve to a configured address. It is the
+  // difference between a lead the office can forward and one nobody knows was
+  // meant for someone else.
+  const misrouted = intendedFor
+    ? `NOTE: this was sent from the page for "${intendedFor}", but no address ` +
+      `is configured for them, so it came here instead. Please forward it.`
+    : null;
+
   const lines = [
+    misrouted,
+    misrouted ? '' : null,
     `Name:    ${name}`,
     `Email:   ${email}`,
     phone ? `Phone:   ${phone}` : null,
+    company ? `Company: ${company}` : null,
     '',
     message,
   ].filter((line) => line !== null);
@@ -133,13 +228,19 @@ async function sendEmail({ apiKey, from, to, name, email, phone, message }) {
       from,
       to: [to],
       reply_to: email,
-      subject: `Website enquiry from ${name}`,
+      subject: intendedFor
+        ? `Website enquiry from ${name} (for ${intendedFor})`
+        : `Website enquiry from ${name}`,
       text: lines.join('\n'),
       html:
+        (misrouted
+          ? `<p style="padding:10px;background:#fdf1d6;border:1px solid #e0a81e">${escapeHtml(misrouted)}</p>`
+          : '') +
         '<table cellpadding="0" cellspacing="0"><tbody>' +
         row('Name', name) +
         row('Email', email) +
         (phone ? row('Phone', phone) : '') +
+        (company ? row('Company', company) : '') +
         '</tbody></table>' +
         `<hr><div style="white-space:pre-wrap">${escapeHtml(message)}</div>`,
     }),

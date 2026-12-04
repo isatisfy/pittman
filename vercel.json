@@ -1,5 +1,24 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "_comment_redirects": [
+    "Legacy URLs from the WordPress site, kept so inbound links and rankings",
+    "survive the move. These live here rather than in astro.config.mjs because",
+    "Astro would emit each one as a real file in dist/, and the old site used",
+    "mixed case: /about/KJ-Sinclair and /about/kj-sinclair cannot both exist on",
+    "a case-insensitive filesystem, which is what the site is built on. Vercel",
+    "matches case-sensitively and issues a real 308, so both forms work and",
+    "neither becomes a file. These do NOT fire in `npm run preview` - they are",
+    "handled by the host, not by the build."
+  ],
+  "redirects": [
+    { "source": "/about", "destination": "/about/pittman-industrial-marketing" },
+    { "source": "/about/jeremy-roberts", "destination": "/about/our-team/jeremy-roberts" },
+    { "source": "/about/tom-ferone", "destination": "/about/our-team/tom-ferone" },
+    { "source": "/about/kj-sinclair", "destination": "/about/our-team/kj-sinclair" },
+    { "source": "/about/KJ-Sinclair", "destination": "/about/our-team/kj-sinclair" },
+    { "source": "/about/dave-thompson", "destination": "/about/our-team/dave-thompson" },
+    { "source": "/about/Dave-Thompson", "destination": "/about/our-team/dave-thompson" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

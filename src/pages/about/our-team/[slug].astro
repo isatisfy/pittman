@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import Banner from '../../../components/Banner.astro';
+import ContactForm from '../../../components/ContactForm.astro';
+import { client } from '../../../data/client';
+import { membersWithPages, telHref, formatPhone, type TeamMember } from '../../../data/team';
+import { territoriesFor } from '../../../data/territories';
+
+/**
+ * TERRITORY MANAGER PAGE
+ *
+ * One page per person, generated from team.ts. The ROUTE is what decides who
+ * the form writes to: the slug comes from the page, is posted as a slug, and
+ * api/contact.js resolves it to an address from the environment.
+ *
+ * The site this replaces used one shared page per manager with the recipient
+ * passed as ?salesman=, which is how it ended up with five map regions passing
+ * five differently-spelled values and one page passing a predecessor's name.
+ * There is no query parameter here and nothing for a visitor to edit.
+ *
+ * The territories listed are read live from territories.ts, so reassigning one
+ * moves it between these pages with no edit here.
+ */
+
+export function getStaticPaths() {
+  return membersWithPages().map((member) => ({
+    params: { slug: member.slug },
+    props: { member },
+  }));
+}
+
+interface Props {
+  member: TeamMember;
+}
+
+const { member } = Astro.props;
+const covers = territoriesFor(member.slug);
+const path = `/about/our-team/${member.slug}`;
+
+const territorySentence = covers.length
+  ? `Covering ${covers.map((t) => t.name).join(' and ')}.`
+  : '';
+---
+
+<BaseLayout
+  title={member.name}
+  description={`Contact ${member.name}, ${member.role} at ${client.name}. ${territorySentence}`.trim()}
+>
+  <Header slot="header" />
+
+  <Banner title={member.name} />
+
+  <section class="py-section">
+    <div class="mx-auto grid max-w-site grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-5 lg:gap-14">
+      <!-- Who they are -->
+      <aside class="lg:col-span-2">
+        <div class="rounded-lg border border-border bg-surface p-6 sm:p-7">
+          {
+            member.portrait && (
+              <Image
+                src={member.portrait}
+                alt=""
+                width={180}
+                height={180}
+                densities={[1, 2]}
+                loading="eager"
+                class="size-[140px] rounded-full object-cover ring-1 ring-border"
+              />
+            )
+          }
+          <h2 class="mt-5 font-heading text-h3 font-bold text-text">{member.name}</h2>
+          <p class="mt-1 text-text-muted">{member.role}</p>
+
+          {
+            covers.length > 0 && (
+              <div class="mt-6">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-text">
+                  {covers.length === 1 ? 'Territory' : 'Territories'}
+                </h3>
+                <ul class="mt-2 space-y-1.5" role="list">
+                  {covers.map((t) => (
+                    <li class="text-sm leading-snug text-text-muted">{t.name}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+
+          <div class="mt-6 border-t border-border pt-5">
+            {
+              member.phone && (
+                <a
+                  href={telHref(member.phone)}
+                  class="block text-lg font-bold text-primary transition-colors hover:text-primary-light"
+                >
+                  {formatPhone(member.phone)}
+                </a>
+              )
+            }
+            <a
+              href={`tel:${client.phoneForTel}`}
+              class="mt-1 block text-sm text-text-muted transition-colors hover:text-text"
+            >
+              Main office {client.phoneFormatted}
+            </a>
+          </div>
+
+          <a
+            href="/about/our-team"
+            class="mt-6 inline-flex text-sm font-semibold text-primary underline transition-colors hover:text-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+          >
+            See the full territory map
+          </a>
+        </div>
+      </aside>
+
+      <!-- Write to them -->
+      <div class="lg:col-span-3">
+        <h2 class="font-heading text-h2 font-bold uppercase text-text">
+          Send {member.name.split(' ')[0]} a message
+        </h2>
+        <p class="mt-2 mb-8 text-text-muted">
+          {
+            covers.length > 0
+              ? `Questions about an application, a line we represent, or anything in ${covers.map((t) => t.short).join(' or ')} — this goes straight to ${member.name.split(' ')[0]}.`
+              : `This goes straight to ${member.name.split(' ')[0]}.`
+          }
+        </p>
+
+        <ContactForm to={member.slug} returnTo={path} recipientName={member.name.split(' ')[0]} />
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" />
+</BaseLayout>

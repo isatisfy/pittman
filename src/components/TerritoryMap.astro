@@ -1,0 +1,218 @@
+---
+import { territories, managerColorIndex } from '../data/territories';
+import { viewBox, stateBorders, labels, puertoRico } from '../data/territory-geometry';
+
+/**
+ * TERRITORY MAP
+ *
+ * Replaces the WordPress image map: an 869x919 PNG with five <area> hotspots,
+ * kept in register by jQuery (rwdImageMaps recalculated the coordinates on
+ * resize, maphilight drew the hover, and maphilight was switched off on mobile
+ * by a userAgent sniff, so touch users got no feedback at all).
+ *
+ * This is real SVG and needs NO JavaScript. It scales by viewBox, so there is
+ * nothing to keep in register; hover and focus are CSS; and the shapes are
+ * Census geography rather than hand-traced polygons.
+ *
+ * COLOURED BY MANAGER, NOT BY TERRITORY.
+ * Jeremy Roberts currently covers two territories, and on the old map they
+ * were different colours with nothing to say they were the same person. Here
+ * they share one. See src/data/territories.ts — when Tennessee / Northern
+ * Mississippi is reassigned, that one line change splits the colour too.
+ *
+ * LINKS BY ROUTE.
+ * Each region links straight to its manager's page. The old map passed the
+ * recipient as ?salesman=, which is how five regions ended up passing five
+ * differently-spelled values with nothing checking them.
+ *
+ * ACCESSIBILITY
+ * Every region is a real link with an accessible name that includes both the
+ * territory and the manager, so it is reachable and announced sensibly by
+ * keyboard. The legend beside it is not decoration — it is the same five
+ * links as text, which is the route for anyone who cannot use the map.
+ */
+
+interface Props {
+  /** Heading id this map is labelled by, for the figure's accessible name. */
+  labelledBy?: string;
+  class?: string;
+}
+
+const { labelledBy, class: className } = Astro.props;
+
+// Distinguishable at a glance and in the common forms of colour blindness,
+// and all of them carry white text at 4.5:1 or better. Index per MANAGER, so
+// one person's regions always match. Cycles if the roster outgrows the list.
+const PALETTE = ['#334a96', '#9B2242', '#15685A', '#B45309', '#5B21B6', '#0E7490'];
+
+const fillFor = (slug: string) => PALETTE[managerColorIndex[slug] % PALETTE.length];
+
+// Pairs the legend with the map: hovering or focusing either one highlights
+// the other. Needs a rule per territory because CSS cannot match "the region
+// whose id equals the hovered row's".
+const crossHighlight = territories
+  .map(
+    (t) => `
+.map-figure:has(.legend-link[data-t="${t.id}"]:hover) .region[data-t="${t.id}"] .region-fill,
+.map-figure:has(.legend-link[data-t="${t.id}"]:focus-visible) .region[data-t="${t.id}"] .region-fill {
+  filter: brightness(1.18);
+}
+.map-figure:has(.region[data-t="${t.id}"]:hover) .legend-link[data-t="${t.id}"],
+.map-figure:has(.region[data-t="${t.id}"]:focus-visible) .legend-link[data-t="${t.id}"] {
+  background-color: var(--color-surface);
+}`,
+  )
+  .join('\n');
+---
+
+<figure
+  class:list={['map-figure not-prose m-0 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center', className]}
+  aria-labelledby={labelledBy}
+>
+  <svg
+    viewBox={viewBox}
+    class="h-auto w-full"
+    role="group"
+    aria-label="Sales territory map. Each region links to its territory manager."
+  >
+    {
+      territories.map((t) => {
+        const isFlPr = t.id === 'fl-pr';
+        return (
+          <a
+            href={t.href}
+            class="region"
+            data-t={t.id}
+            aria-label={`${t.name} — ${t.manager.name}, ${t.manager.role}`}
+          >
+            {/* Tooltip on hover, the way the old map's title attribute behaved. */}
+            <title>{`${t.name} — ${t.manager.name}`}</title>
+            <path class="region-fill" d={t.d} fill={fillFor(t.manager.slug)} />
+            {/* Puerto Rico sits inside the Florida link, so the two highlight
+                together and a screen reader hears one destination, not two. */}
+            {isFlPr && (
+              <path class="region-fill" d={puertoRico.d} fill={fillFor(t.manager.slug)} />
+            )}
+          </a>
+        );
+      })
+    }
+
+    {/* Decoration from here down: the links above carry all the meaning. */}
+    <path d={stateBorders} class="borders" aria-hidden="true" />
+    {
+      labels.map((l) => (
+        <text x={l.x} y={l.y} class="state-label" aria-hidden="true">
+          {l.abbr}
+        </text>
+      ))
+    }
+    <text
+      x={(puertoRico.box.x0 + puertoRico.box.x1) / 2}
+      y={puertoRico.box.y1 + 26}
+      class="inset-label"
+      aria-hidden="true">PUERTO RICO</text
+    >
+  </svg>
+
+  <figcaption class="lg:self-start">
+    <h3 class="font-heading text-sm font-bold uppercase tracking-wider text-text">
+      Territories
+    </h3>
+    <p class="mt-1 text-sm text-text-muted">
+      Select your territory to reach its manager directly.
+    </p>
+    <ul class="mt-4 space-y-1" role="list">
+      {
+        territories.map((t) => (
+          <li>
+            <a
+              href={t.href}
+              class="legend-link flex items-start gap-3 rounded-md px-2 py-2 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+              data-t={t.id}
+            >
+              <span
+                class="mt-1 size-3 shrink-0 rounded-sm"
+                style={`background-color:${fillFor(t.manager.slug)}`}
+                aria-hidden="true"
+              />
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold leading-snug text-text">{t.short}</span>
+                <span class="block text-sm leading-snug text-text-muted">{t.manager.name}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-4 px-2 text-xs leading-relaxed text-text-muted">
+      Puerto Rico is shown inset and is not to scale or in position.
+    </p>
+  </figcaption>
+</figure>
+
+<style>
+  .region {
+    cursor: pointer;
+  }
+
+  .region-fill {
+    stroke: var(--color-background);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+    transition: filter 150ms ease;
+  }
+
+  .region:hover .region-fill,
+  .region:focus-visible .region-fill {
+    filter: brightness(1.18);
+  }
+
+  /* SVG ignores outline in some engines, so focus is drawn as a stroke. */
+  .region:focus-visible {
+    outline: none;
+  }
+  .region:focus-visible .region-fill {
+    stroke: var(--color-accent-ink);
+    stroke-width: 3;
+    paint-order: stroke;
+  }
+
+  .borders {
+    fill: none;
+    stroke: var(--color-background);
+    stroke-width: 1;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .state-label {
+    fill: #fff;
+    font-family: var(--font-heading);
+    font-size: 25px;
+    font-weight: 700;
+    text-anchor: middle;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: rgb(0 0 0 / 0.18);
+    stroke-width: 3;
+  }
+
+  .inset-label {
+    fill: var(--color-text-muted);
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .region-fill {
+      transition: none;
+    }
+  }
+</style>
+
+<style is:inline set:html={crossHighlight}></style>

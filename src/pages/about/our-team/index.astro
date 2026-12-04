@@ -1,0 +1,141 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import Banner from '../../../components/Banner.astro';
+import CTA from '../../../components/CTA.astro';
+import TerritoryMap from '../../../components/TerritoryMap.astro';
+import { brand } from '../../../config/brand';
+import { client } from '../../../data/client';
+import { groupOrder, groupLabels, membersIn, telHref, formatPhone } from '../../../data/team';
+import { territoriesFor } from '../../../data/territories';
+
+/**
+ * OUR TEAM
+ *
+ * The map is the main route here, as it is on the current site: find your
+ * state, get your manager. The roster underneath is the same information as
+ * text, which matters for anyone who cannot use the map and for the four
+ * people who have no territory.
+ *
+ * Only territory managers have portraits — those are the only photographs the
+ * client's site has. Everyone else gets a text card rather than a placeholder
+ * silhouette, which would say nothing except that a photo is missing.
+ */
+
+const intro = {
+  topper: 'Who you will be working with',
+  heading: 'Meet our team',
+  lead:
+    'Every territory has a manager who knows its plants, its distributors and its applications. Find your state on the map to reach yours directly.',
+};
+---
+
+<BaseLayout
+  title="Meet Our Team"
+  description={`The territory managers, leadership and inside support at ${brand.name}.`}
+>
+  <Header slot="header" />
+
+  <Banner title="Meet Our Team" />
+
+  <section class="py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+          {intro.topper}
+        </span>
+        <h2 id="territory-map-heading" class="mt-3 font-heading text-h2 font-bold uppercase text-text">
+          {intro.heading}
+        </h2>
+        <p class="mt-4 leading-relaxed text-text-muted">{intro.lead}</p>
+      </div>
+
+      <TerritoryMap class="mt-12" labelledBy="territory-map-heading" />
+    </div>
+  </section>
+
+  <section class="bg-surface py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      {
+        groupOrder.map((group) => {
+          const people = membersIn(group);
+          if (!people.length) return null;
+          return (
+            <div class="mb-14 last:mb-0">
+              <h2 class="font-heading text-h3 font-bold uppercase text-text">
+                {groupLabels[group]}
+              </h2>
+              <ul
+                class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+                role="list"
+              >
+                {people.map((m) => {
+                  const covers = territoriesFor(m.slug);
+                  return (
+                    <li class="flex flex-col rounded-lg border border-border bg-background p-5 shadow-sm">
+                      {m.portrait && (
+                        <Image
+                          src={m.portrait}
+                          alt=""
+                          width={180}
+                          height={180}
+                          densities={[1, 2]}
+                          loading="lazy"
+                          decoding="async"
+                          class="mb-4 size-[112px] rounded-full object-cover ring-1 ring-border"
+                        />
+                      )}
+                      <p class="font-heading text-lg font-bold leading-snug text-text">
+                        {m.page ? (
+                          <a
+                            href={`/about/our-team/${m.slug}`}
+                            class="transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+                          >
+                            {m.name}
+                          </a>
+                        ) : (
+                          m.name
+                        )}
+                      </p>
+                      <p class="mt-1 text-sm text-text-muted">{m.role}</p>
+
+                      {covers.length > 0 && (
+                        <p class="mt-3 text-sm leading-snug text-text-muted">
+                          {covers.map((t) => t.short).join(' · ')}
+                        </p>
+                      )}
+
+                      <div class="mt-auto pt-4">
+                        {m.phone ? (
+                          <a
+                            href={telHref(m.phone)}
+                            class="text-sm font-semibold text-primary transition-colors hover:text-primary-light"
+                          >
+                            {formatPhone(m.phone)}
+                          </a>
+                        ) : (
+                          <a
+                            href={`tel:${client.phoneForTel}`}
+                            class="text-sm font-semibold text-primary transition-colors hover:text-primary-light"
+                          >
+                            {client.phoneFormatted}
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <CTA />
+
+  <Footer slot="footer" />
+</BaseLayout>

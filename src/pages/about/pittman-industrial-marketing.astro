@@ -1,12 +1,12 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import Banner from '../components/Banner.astro';
-import CTA from '../components/CTA.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Banner from '../../components/Banner.astro';
+import CTA from '../../components/CTA.astro';
 import { Image } from 'astro:assets';
-import { brand } from '../config/brand';
-import { aboutImage } from '../config/images';
+import { brand } from '../../config/brand';
+import { aboutImage } from '../../config/images';
 
 /**
  * The template's "Meet the crew" section listed three invented people
@@ -16,10 +16,10 @@ import { aboutImage } from '../config/images';
  */
 ---
 
-<BaseLayout title="About Us" description={`Learn about ${brand.name} — the lines we represent, the territory we cover, and how we support the channel.`}>
+<BaseLayout title="About Pittman Industrial Marketing" description={`Learn about ${brand.name} — the lines we represent, the territory we cover, and how we support the channel.`}>
   <Header slot="header" />
 
-  <Banner title="About Us" />
+  <Banner title="About Pittman Industrial Marketing" />
 
   <!-- Story -->
   <section class="py-section">

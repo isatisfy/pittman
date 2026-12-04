@@ -1,0 +1,132 @@
+---
+/**
+ * CONTACT FORM
+ *
+ * One form, used by /contact and by every territory manager's page. Posts to
+ * api/contact.js on Vercel and works with JavaScript off: the handler redirects
+ * to a success page or back here with ?error=send.
+ *
+ * HOW THE RECIPIENT IS CHOSEN
+ * `to` is a team member's SLUG, never an address. The handler resolves it to a
+ * real address from a Vercel environment variable at request time, so the
+ * repository never holds staff addresses and a tampered value cannot send mail
+ * anywhere of the sender's choosing — an unknown slug simply falls back to the
+ * main inbox.
+ *
+ * This replaces the WordPress arrangement, where the recipient came from a
+ * ?salesman= query parameter that was echoed into the form unvalidated. The
+ * slug here comes from the ROUTE — the page knows whose page it is — so there
+ * is nothing in the URL for a visitor to change, and no way for a region of
+ * the map to point at a manager who does not exist.
+ */
+
+interface Props {
+  /** Team member slug. Omitted on /contact, which goes to the main inbox. */
+  to?: string;
+  /** Where the handler should send the visitor back to if sending fails. */
+  returnTo: string;
+  /** Shown above the submit button when writing to one person. */
+  recipientName?: string;
+  class?: string;
+}
+
+const { to, returnTo, recipientName, class: className } = Astro.props;
+
+const field =
+  'min-h-[44px] rounded-md border border-border bg-background px-4 py-2.5 text-text transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
+---
+
+<div class:list={className}>
+  <!--
+    Revealed by the script below when the handler sends the visitor back with
+    ?error. It cannot be rendered server-side because these pages are static
+    HTML: there is no request to read the query string from. It names the phone
+    number on purpose, so a failure is a detour rather than a dead end.
+  -->
+  <div
+    id="contact-error"
+    role="alert"
+    tabindex="-1"
+    class="mb-6 hidden rounded-md border border-accent-ink/40 bg-accent/10 p-4"
+  >
+    <p class="text-sm font-bold text-text">That message didn&rsquo;t send.</p>
+    <p class="mt-1.5 text-sm text-text-muted">
+      Something went wrong at our end — please try again. If it keeps failing, call
+      <a href="tel:205-916-2828" class="font-semibold text-primary underline">(205) 916-2828</a>.
+    </p>
+  </div>
+
+  <form name="contact" method="POST" action="/api/contact" class="flex flex-col gap-5">
+    <!--
+      Honeypot. Spam bots fill in every field they find; api/contact.js drops
+      any submission that arrives with a value in this one. Kept from both
+      sight and assistive tech.
+    -->
+    <p class="hidden" aria-hidden="true">
+      <label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </p>
+
+    {/* A slug, not an address. The handler validates it; see the note above. */}
+    {to && <input type="hidden" name="to" value={to} />}
+    <input type="hidden" name="return_to" value={returnTo} />
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-medium text-text"
+        >Name <span class="text-accent-ink" aria-hidden="true">*</span></span
+      >
+      <input type="text" name="name" required autocomplete="name" class={field} />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-medium text-text"
+        >Email <span class="text-accent-ink" aria-hidden="true">*</span></span
+      >
+      <input type="email" name="email" required autocomplete="email" class={field} />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-medium text-text">Phone</span>
+      <input type="tel" name="phone" autocomplete="tel" inputmode="tel" class={field} />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-medium text-text">Company</span>
+      <input type="text" name="company" autocomplete="organization" class={field} />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-medium text-text"
+        >Message <span class="text-accent-ink" aria-hidden="true">*</span></span
+      >
+      <textarea name="message" rows="5" required class={`${field} min-h-[120px] resize-y`}
+      ></textarea>
+    </label>
+
+    <button
+      type="submit"
+      class="mt-2 inline-flex min-h-[44px] cursor-pointer items-center justify-center self-start rounded-md bg-accent px-8 py-3 text-base font-bold text-accent-fg shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+    >
+      {recipientName ? `Send ${recipientName} a message` : 'Send Message'}
+    </button>
+  </form>
+</div>
+
+<script>
+  /**
+   * Shows the error panel when the handler has sent us back with ?error, and
+   * moves focus to it so it is announced rather than just drawn.
+   *
+   * Runs on astro:page-load as well as at startup, because view transitions
+   * mean a visit to this page is often a swap rather than a fresh document.
+   */
+  function showContactError() {
+    const alert = document.getElementById('contact-error');
+    if (!alert) return;
+    const failed = new URLSearchParams(window.location.search).has('error');
+    alert.classList.toggle('hidden', !failed);
+    if (failed) alert.focus();
+  }
+
+  document.addEventListener('astro:page-load', showContactError);
+  showContactError();
+</script>
