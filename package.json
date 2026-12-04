@@ -29,7 +29,8 @@
     "test:ui": "playwright test --ui",
     "test:perf": "playwright test tests/performance.spec.ts",
     "test:report": "playwright show-report",
-    "generate:map": "node scripts/generate-territory-map.mjs"
+    "generate:map": "node scripts/generate-territory-map.mjs",
+    "derive:counties": "node scripts/derive-territory-counties.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.1",
@@ -42,7 +43,6 @@
   "devDependencies": {
     "@playwright/test": "^1.58.2",
     "d3-geo": "^3.1.2",
-    "polygon-clipping": "^0.15.7",
     "topojson-client": "^3.1.0",
     "us-atlas": "^3.0.1"
   },

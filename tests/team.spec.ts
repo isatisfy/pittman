@@ -136,6 +136,103 @@ test.describe('Territory map', () => {
   });
 });
 
+/**
+ * The cities, and what they prove.
+ *
+ * These assertions are the real guard on the map's geometry. The territory
+ * shapes are generated from Census county boundaries, and the question that
+ * actually matters to the business is not "is the outline right" but "does my
+ * city reach the right person". Every expectation below was read off the map
+ * this replaces, by sampling the colour under each of its fifteen city markers.
+ *
+ * COLUMBIA IS WHY THIS EXISTS.
+ * The first version of the map cut South Carolina along the 34th parallel.
+ * Columbia sits at 34.0007°N — seven ten-thousandths of a degree north of the
+ * line — so the state capital silently went to the wrong territory. Nothing
+ * failed; the map just looked plausible and sent those enquiries to the wrong
+ * manager. A shape test would not have caught it. This does.
+ */
+const CITY_TERRITORY: Record<string, string> = {
+  Richmond: 'va-nc-nsc',
+  Raleigh: 'va-nc-nsc',
+  Charlotte: 'va-nc-nsc',
+  Nashville: 'tn-nms',
+  Memphis: 'tn-nms',
+  Columbia: 'ga-ssc',
+  Atlanta: 'ga-ssc',
+  Birmingham: 'al-sms-nwfl',
+  Montgomery: 'al-sms-nwfl',
+  Jackson: 'al-sms-nwfl',
+  Mobile: 'al-sms-nwfl',
+  Tallahassee: 'al-sms-nwfl',
+  Jacksonville: 'fl-pr',
+  Tampa: 'fl-pr',
+  Miami: 'fl-pr',
+};
+
+/** Which region's fill each city marker actually falls inside, per the browser. */
+async function citiesByRegion(page: Page) {
+  return page.evaluate(() => {
+    const out: Record<string, string[]> = {};
+    for (const marker of document.querySelectorAll<SVGElement>('[data-city]')) {
+      const name = marker.dataset.city!;
+      const point = new DOMPoint(Number(marker.dataset.x), Number(marker.dataset.y));
+      out[name] = [];
+      for (const region of document.querySelectorAll('svg a.region')) {
+        for (const p of region.querySelectorAll<SVGGeometryElement>('path')) {
+          if (p.isPointInFill(point)) out[name].push(region.getAttribute('data-t') || '');
+        }
+      }
+    }
+    return out;
+  });
+}
+
+test.describe('Cities on the map', () => {
+  test('all fifteen are drawn, with Birmingham as the head office', async ({ page }) => {
+    await page.goto(TEAM);
+    const markers = page.locator('[data-city]');
+    await expect(markers).toHaveCount(15);
+
+    // The star is the one thing on the map that is not a territory, so it
+    // should stay exactly one thing.
+    await expect(page.locator('[data-hq="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-city="Birmingham"][data-hq="true"]')).toHaveCount(1);
+
+    const names = await page.evaluate(() =>
+      [...document.querySelectorAll('.city-label')].map((t) => t.textContent?.trim()),
+    );
+    expect(names).toContain('Columbia');
+    expect(new Set(names).size, 'every city should be named once').toBe(15);
+  });
+
+  test('each city falls in the territory the old map put it in', async ({ page }) => {
+    await page.goto(TEAM);
+    const found = await citiesByRegion(page);
+
+    for (const [city, expected] of Object.entries(CITY_TERRITORY)) {
+      expect(found[city], `${city} should be on the map`).toBeTruthy();
+      expect(
+        found[city],
+        `${city} should sit in ${expected}, and in exactly one territory`,
+      ).toEqual([expected]);
+    }
+  });
+
+  test('a city name never swallows the click meant for its territory', async ({ page }) => {
+    // The names are drawn over the fills and several of them cross a border.
+    // If they took pointer events, clicking "Columbia" would do nothing while
+    // clicking an inch away would reach a manager.
+    await page.goto(TEAM);
+    const blocking = await page.evaluate(() =>
+      [...document.querySelectorAll('.cities, .city-mark, .city-label')].filter(
+        (el) => getComputedStyle(el).pointerEvents !== 'none',
+      ).length,
+    );
+    expect(blocking, 'city markers and names must not take pointer events').toBe(0);
+  });
+});
+
 test.describe('Manager contact pages', () => {
   test('each form posts its own slug and its own return path', async ({ page }) => {
     await page.goto(TEAM);

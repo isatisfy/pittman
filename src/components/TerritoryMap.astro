@@ -1,6 +1,6 @@
 ---
 import { territories, managerColorIndex } from '../data/territories';
-import { viewBox, stateBorders, labels, puertoRico } from '../data/territory-geometry';
+import { viewBox, stateBorders, labels, puertoRico, cities } from '../data/territory-geometry';
 
 /**
  * TERRITORY MAP
@@ -25,11 +25,22 @@ import { viewBox, stateBorders, labels, puertoRico } from '../data/territory-geo
  * recipient as ?salesman=, which is how five regions ended up passing five
  * differently-spelled values with nothing checking them.
  *
+ * CITIES
+ * Fifteen of them, as the original had, with a star on Birmingham for the head
+ * office. They do most of the work of making the map readable: people find
+ * their territory by the nearest city they recognise, not by the outline of a
+ * state. They are drawn last so they sit above the fills, and they take no
+ * pointer events, so they never swallow a click meant for the region beneath.
+ *
  * ACCESSIBILITY
  * Every region is a real link with an accessible name that includes both the
  * territory and the manager, so it is reachable and announced sensibly by
  * keyboard. The legend beside it is not decoration — it is the same five
  * links as text, which is the route for anyone who cannot use the map.
+ *
+ * The cities and state labels are aria-hidden. They orient a sighted reader
+ * inside a picture, and read as a bare list of place names out of context; the
+ * legend already names every territory in full.
  */
 
 interface Props {
@@ -46,6 +57,17 @@ const { labelledBy, class: className } = Astro.props;
 const PALETTE = ['#334a96', '#9B2242', '#15685A', '#B45309', '#5B21B6', '#0E7490'];
 
 const fillFor = (slug: string) => PALETTE[managerColorIndex[slug] % PALETTE.length];
+
+/** Five-pointed star for the head office, so Birmingham reads differently. */
+const star = (cx: number, cy: number, outer: number, inner: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? inner : outer;
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+
+/** How far a city's name sits from its marker, and which way it runs. */
+const CITY_GAP = 10;
 
 // Pairs the legend with the map: hovering or focusing either one highlights
 // the other. Needs a rule per territory because CSS cannot match "the region
@@ -113,6 +135,46 @@ const crossHighlight = territories
       class="inset-label"
       aria-hidden="true">PUERTO RICO</text
     >
+
+    <g class="cities" aria-hidden="true">
+      {
+        cities.map((c) => (
+          <>
+            {/* data-* is how tests ask which territory a city falls in —
+                see tests/team.spec.ts, which checks all fifteen against the
+                map this replaces. */}
+            {c.hq ? (
+              <polygon
+                class="city-mark city-hq"
+                points={star(c.x, c.y, 9.5, 4)}
+                data-city={c.name}
+                data-x={c.x}
+                data-y={c.y}
+                data-hq="true"
+              />
+            ) : (
+              <circle
+                class="city-mark"
+                cx={c.x}
+                cy={c.y}
+                r={4}
+                data-city={c.name}
+                data-x={c.x}
+                data-y={c.y}
+              />
+            )}
+            <text
+              class:list={['city-label', !c.land && 'city-label-sea', c.hq && 'city-label-hq']}
+              x={c.place === 'left' ? c.x - CITY_GAP : c.x + CITY_GAP}
+              y={c.y + 4.5}
+              text-anchor={c.place === 'left' ? 'end' : 'start'}
+            >
+              {c.name}
+            </text>
+          </>
+        ))
+      }
+    </g>
   </svg>
 
   <figcaption class="lg:self-start">
@@ -146,7 +208,8 @@ const crossHighlight = territories
       }
     </ul>
     <p class="mt-4 px-2 text-xs leading-relaxed text-text-muted">
-      Puerto Rico is shown inset and is not to scale or in position.
+      The star marks our Birmingham, Alabama head office. Puerto Rico is shown
+      inset and is not to scale or in position.
     </p>
   </figcaption>
 </figure>
@@ -196,6 +259,58 @@ const crossHighlight = territories
     paint-order: stroke;
     stroke: rgb(0 0 0 / 0.18);
     stroke-width: 3;
+  }
+
+  /* Orientation only — never a click target, so a name straddling two
+     territories cannot steal the link underneath it. */
+  .cities {
+    pointer-events: none;
+  }
+
+  .city-mark {
+    fill: #ffd166;
+    stroke: rgb(0 0 0 / 0.55);
+    stroke-width: 1.2;
+  }
+
+  .city-hq {
+    stroke-width: 1.4;
+  }
+
+  /* White on every territory fill, with a dark halo so the name survives
+     crossing a border or sitting on the lighter end of the palette. */
+  .city-label {
+    fill: #fff;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: rgb(0 0 0 / 0.45);
+    stroke-width: 3.5;
+    stroke-linejoin: round;
+  }
+
+  /* A name that reaches out over the water has the page behind it, not a
+     territory, so the contrast has to flip. Which cities these are is worked
+     out when the geometry is generated, not guessed here. */
+  .city-label-sea {
+    fill: var(--color-text);
+    stroke: rgb(255 255 255 / 0.85);
+  }
+
+  .city-label-hq {
+    font-weight: 700;
+  }
+
+  /* The SVG scales with its column, so on a phone the map is about half the
+     width it was laid out for and 15px of city name renders at nearer 8. The
+     names are the whole reason the map is readable, so they get a size back —
+     enough to read, not so much that the placements stop holding. The state
+     abbreviations are already large enough to survive the same squeeze. */
+  @media (max-width: 1023px) {
+    .city-label {
+      font-size: 17px;
+    }
   }
 
   .inset-label {
