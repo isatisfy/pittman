@@ -75,18 +75,50 @@ const intro = {
                   const covers = territoriesFor(m.slug);
                   return (
                     <li class="flex flex-col rounded-lg border border-border bg-background p-5 shadow-sm">
-                      {m.portrait && (
-                        <Image
-                          src={m.portrait}
-                          alt=""
-                          width={180}
-                          height={180}
-                          densities={[1, 2]}
-                          loading="lazy"
-                          decoding="async"
-                          class="mb-4 size-[112px] rounded-full object-cover ring-1 ring-border"
-                        />
-                      )}
+                      {m.portrait &&
+                        (m.page ? (
+                          /*
+                           * The photo goes to the same page as the name below
+                           * it — people click faces.
+                           *
+                           * It is hidden from assistive technology and taken
+                           * out of the tab order on purpose. Two links side by
+                           * side to one destination means a screen reader
+                           * announces the person twice and a keyboard user
+                           * tabs through the roster twice over, for no gain:
+                           * the name is already the link and already says who
+                           * it reaches. This is the mouse's shortcut only,
+                           * which is why alt is empty rather than a name.
+                           */
+                          <a
+                            href={`/about/our-team/${m.slug}`}
+                            class="portrait-link mb-4 block w-fit rounded-full"
+                            tabindex="-1"
+                            aria-hidden="true"
+                          >
+                            <Image
+                              src={m.portrait}
+                              alt=""
+                              width={180}
+                              height={180}
+                              densities={[1, 2]}
+                              loading="lazy"
+                              decoding="async"
+                              class="size-[112px] rounded-full object-cover ring-1 ring-border transition hover:ring-2 hover:ring-primary"
+                            />
+                          </a>
+                        ) : (
+                          <Image
+                            src={m.portrait}
+                            alt=""
+                            width={180}
+                            height={180}
+                            densities={[1, 2]}
+                            loading="lazy"
+                            decoding="async"
+                            class="mb-4 size-[112px] rounded-full object-cover ring-1 ring-border"
+                          />
+                        ))}
                       <p class="font-heading text-lg font-bold leading-snug text-text">
                         {m.page ? (
                           <a

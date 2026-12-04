@@ -309,13 +309,69 @@ test.describe('Team page', () => {
 
     // Jeremy Roberts is Vice President and a territory manager, and the client
     // asked for one page — so he is listed twice and linked once.
+    //
+    // The portrait above each name links to the same page, so the count has to
+    // skip the aria-hidden ones. That is the whole point of hiding them: a
+    // screen reader should hear Jeremy twice here, once per heading, not four
+    // times.
     const links = await page.evaluate(
       () =>
         [...document.querySelectorAll('a[href="/about/our-team/jeremy-roberts"]')].filter(
-          (a) => !a.closest('svg') && !a.classList.contains('legend-link'),
+          (a) =>
+            !a.closest('svg') &&
+            !a.classList.contains('legend-link') &&
+            a.getAttribute('aria-hidden') !== 'true',
         ).length,
     );
     expect(links, 'Jeremy Roberts should appear under both headings').toBe(2);
+  });
+
+  test('a clickable portrait does not duplicate its name for screen readers', async ({ page }) => {
+    // Faces are the obvious thing to click, so each portrait links to the same
+    // page its name does. Two adjacent links to one destination is a well
+    // known annoyance for anyone not using a mouse — it doubles the length of
+    // the roster in a screen reader and in the tab order — so the portrait is
+    // hidden from both and the name stays the one real link.
+    await page.goto(TEAM);
+
+    const portraits = page.locator('a.portrait-link');
+    await expect(portraits.first()).toBeVisible();
+
+    const bad = await page.evaluate(() =>
+      [...document.querySelectorAll('a.portrait-link')]
+        .filter(
+          (a) => a.getAttribute('aria-hidden') !== 'true' || a.getAttribute('tabindex') !== '-1',
+        )
+        .map((a) => a.getAttribute('href')),
+    );
+    expect(bad, 'every portrait link must be aria-hidden and untabbable').toEqual([]);
+
+    // And it must still go where the name goes.
+    const mismatched = await page.evaluate(() =>
+      [...document.querySelectorAll('li')]
+        .filter((li) => li.querySelector('a.portrait-link'))
+        .map((li) => ({
+          portrait: li.querySelector('a.portrait-link')?.getAttribute('href'),
+          name: li
+            .querySelector('p.font-heading a[href^="/about/our-team/"]')
+            ?.getAttribute('href'),
+        }))
+        .filter((p) => p.portrait !== p.name),
+    );
+    expect(mismatched, 'a portrait and its name must lead to the same person').toEqual([]);
+  });
+
+  test('clicking a portrait opens that person', async ({ page }) => {
+    // aria-hidden and tabindex="-1" remove a link from assistive technology
+    // and the tab order, but they must not stop a mouse click working — which
+    // is the only reason the link is there.
+    await page.goto(TEAM);
+    const portrait = page.locator('a.portrait-link[href="/about/our-team/amanda-hudson"]');
+    await expect(portrait).toHaveCount(1);
+
+    await portrait.click();
+    await page.waitForURL((url) => url.pathname === '/about/our-team/amanda-hudson');
+    await expect(page.locator('h1')).toHaveText('Amanda Hudson');
   });
 
   test('every name on the roster links to that person, and the page exists', async ({
