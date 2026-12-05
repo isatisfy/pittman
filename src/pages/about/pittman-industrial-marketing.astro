@@ -1,60 +1,361 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Banner from '../../components/Banner.astro';
 import CTA from '../../components/CTA.astro';
-import { Image } from 'astro:assets';
 import { brand } from '../../config/brand';
-import { aboutImage } from '../../config/images';
+import { manufacturers } from '../../config/images';
+import { membersWithPages } from '../../data/team';
+import countyMap from '../../data/territory-counties.json';
 
 /**
- * The template's "Meet the crew" section listed three invented people
- * (John Smith / Maria Garcia / David Chen) with stock portraits, and the story
- * used handyman copy about homeowners. Both removed. Re-add a team section
- * with real names, roles and photos when they are available.
+ * ─────────────────────────────────────────────────────────────────────────────
+ * ABOUT PITTMAN INDUSTRIAL MARKETING
+ * ─────────────────────────────────────────────────────────────────────────────
+ * WHAT THIS REPLACES, AND WHY
+ *
+ * Two things. The page that stood here was three paragraphs of generic
+ * positioning and nothing else — the client was right that it was too thin.
+ *
+ * The live WordPress page is thin in a different way. Its own opening is
+ * sound, but below it sits an H2 called "Consultative Selling": six bullets
+ * of sales-methodology prose written about "reps", "sellers" and "buyers" in
+ * the abstract, with statistics cited to LinkedIn and Outreach.io and a
+ * closing attribution to an outside author. Not one line of it is about this
+ * company, and it is deliberately NOT carried over. The instinct behind it is
+ * though — that section was reaching for "we work the problem rather than
+ * push the product", and that idea is now made with evidence instead of
+ * assertion, which is the whole point of this rewrite.
+ *
+ * The client's own opening IS carried over, in substance: five decades, an
+ * industrial manufacturers' representative, the southeastern United States,
+ * the named offerings, the claim that the expertise adds no cost to the supply
+ * chain, and the train-the-channel model whereby distributors — not us — sell
+ * the product on to the user. Each of those is somewhere on this page, said
+ * the way a person would say it.
+ *
+ * WHERE THE SPECIFICS COME FROM
+ *
+ * Nothing on this page is invented. Every tenure, trade background, town and
+ * credential below is in the bios in src/data/team.ts, which are the client's
+ * own words. The pull quote is John Pittman's, verbatim from his bio, and it
+ * is the best sentence anyone at this company has written about what they do.
+ *
+ * KJ and Dave are missing from the list of start years for one reason: their
+ * bios do not give one. That is an omission in the source, not an oversight
+ * here, and the moment either bio gains a date it belongs in that sentence.
+ *
+ * DO NOT TIGHTEN THE INVENTORY SENTENCE BACK TO "WE HOLD NO INVENTORY"
+ *
+ * An earlier draft said exactly that, as the neat way of saying "we are not a
+ * distributor". The client corrected it: Pittman does keep some parts on the
+ * shelf as a convenience to users. The clause reads as a hedge and an editor
+ * will be tempted to cut it — it is not a hedge, it is the true version, and
+ * the point it serves (a representative is not the people who stock and sell
+ * to you) survives without the overstatement.
+ *
+ * The three product examples are drawn from lines actually on the line card,
+ * so they are not generic industrial set dressing: the bandsaw is Amada, the
+ * coolant Hangsterfer's, the threading insert Vargus.
+ *
+ * The figures are DERIVED, not typed, so they cannot drift from the data:
+ * the manufacturer count from src/config/images.ts, the state count from the
+ * county-to-territory map in src/data/territory-counties.json.
+ *
+ * TWO THINGS WORTH CONFIRMING WITH THE CLIENT
+ *
+ *  1. "50 years" is the client's own claim — the live about page says five
+ *     decades and the live footer says "50 years of relationships". No
+ *     founding year is published anywhere on their site, so none is stated
+ *     here. If they give us one, use it: a year is worth more than a round
+ *     number, and it stops the claim ageing.
+ *
+ *  2. The thirty-days'-notice line is the industry norm for representation
+ *     agreements, not a statement about Pittman's particular contracts. It is
+ *     phrased as the norm for that reason. Worth a nod from the client even
+ *     so, because it is unusually candid for an about page — and that candour
+ *     is exactly why it earns the tenure point that follows it.
+ *
+ * NO PHOTOGRAPHY
+ *
+ * src/assets/images/about/ is empty and config/images.ts exports aboutImage as
+ * undefined, which is why the old page rendered as one narrow column of text —
+ * its image half was never there. Rather than drop in the homepage hero or a
+ * stock machine shop, the layout is typographic, and the only faces on it are
+ * the eight real portraits. If the client sends a photograph of the office or
+ * a manager in a plant, the lead section is the place for it.
+ * ─────────────────────────────────────────────────────────────────────────────
  */
+
+/** 16, Xactform included. Derived so the page cannot outlive the line card. */
+const manufacturerCount = manufacturers.length;
+
+/**
+ * The states the footprint touches, taken from the first two digits of each
+ * county FIPS code: AL, FL, GA, MS, NC, SC, TN and VA. Counted rather than
+ * listed because the county map is the authority on the territory, and a
+ * hand-typed list is one more thing to forget when a territory moves.
+ */
+const stateCount = new Set(
+  Object.keys(countyMap.counties).map((fips) => fips.padStart(5, '0').slice(0, 2)),
+).size;
+
+/** Real faces, not stock. Everyone with a page has a portrait today. */
+const portraits = membersWithPages().filter((person) => person.portrait);
+
+const intro = {
+  topper: 'Who we are',
+  heading: 'Fifty years of standing behind other people\u2019s products',
+  paragraphs: [
+    `${brand.name} has been an industrial manufacturers\u2019 representative in the southeastern United States for five decades. The ${manufacturerCount} manufacturers we represent trust us to be their presence here \u2014 to carry their name into the plants and distributor branches we have been calling on for years, and to answer for their products when something is not right.`,
+    'If you have not dealt with a rep agency before: we are not a distributor, though we do keep some parts on the shelf where it saves a customer waiting on them. We are the manufacturer\u2019s sales and application people in this part of the country, and they are the ones who pay us \u2014 so our time costs you nothing, whether you end up buying anything or not. What we actually deal in is knowing which product belongs in your application, and who can get it to you.',
+    'The work itself is unglamorous and almost entirely local. A bandsaw that has stopped cutting straight. A coolant going off in the sump. A threading insert that would last twice as long in the material you are really running. A distributor\u2019s counter staff who need to know what it is they are selling. Fifty years of that is how a line card turns into a reputation.',
+  ],
+};
+
+/**
+ * John's own words, from his bio. Left exactly as he wrote them — it is the
+ * company's own best articulation of itself, and an outsider rewriting it
+ * would only make it smoother and worse.
+ */
+const quote = {
+  text:
+    'Knowing the culture of the buyer and the culture of the seller is key in ' +
+    'relationships, and relationships are our strength.',
+  name: 'John Pittman',
+  role: 'President',
+  href: '/about/our-team/john-pittman',
+};
+
+const figures = [
+  { value: '50', label: 'years representing industrial manufacturers in the Southeast' },
+  { value: String(manufacturerCount), label: 'manufacturers represented \u2014 cutting tools, machinery, metrology' },
+  { value: String(stateCount), label: 'states covered on the ground, Virginia to the Gulf Coast' },
+];
+
+const role = {
+  topper: 'What a representative is for',
+  heading: 'The part that cannot be done from a catalogue',
+  cards: [
+    {
+      title: 'We answer for the line',
+      body: 'When a product does not do what it was specified to do, we are the ones who come and look at it. A manufacturer four states away cannot, and a website certainly cannot. That is the whole reason independent representatives still exist.',
+    },
+    {
+      title: 'Our time costs the channel nothing',
+      body: 'The manufacturers pay us \u2014 never the distributor, never the plant. Application help, a training session, a second opinion on a quote: all of it is free to ask for, and we would far rather be asked early than called in to unpick a specification after the order has shipped.',
+    },
+    {
+      title: 'We train the people who sell it',
+      body: 'Nearly everything we represent reaches the user through a distributor, so a good part of our week goes on making sure the people at that counter and in those trucks know the product as well as we do. A line that is properly understood gets specified correctly, and stays sold.',
+    },
+  ],
+};
+
+const peopleSection = {
+  topper: 'The people',
+  heading: 'The same faces, year after year',
+  paragraphs: [
+    'There are eight of us. John Pittman joined after graduating from Mississippi State and has been here three decades. Liz came in 2007, Jeremy in 2012, Anna in 2014, Amanda in 2015, Tom in 2018. Representation agreements in this trade are usually terminable at thirty days\u2019 notice, and agencies come and go on the strength of that \u2014 so people staying this long is the most honest thing we can tell you about what we are like to work with.',
+    'Our territory managers came out of the trades before they came into sales. Tom holds a machinist\u2019s degree and spent years in tool repair. Dave\u2019s background is machining and welding. Jeremy is factory-trained on bandsaws and still does the service and the preventative maintenance himself, which is not something every agency can offer. He also holds the CPMR certification \u2014 a three-year programme \u2014 and sits in the Industrial Supply Association\u2019s Emerging Leaders group.',
+    'And they live where they work: Trussville, Raleigh, Sandy Springs, Bartow. The person who covers your plant is the person who can be standing in it tomorrow.',
+  ],
+};
 ---
 
-<BaseLayout title="About Pittman Industrial Marketing" description={`Learn about ${brand.name} — the lines we represent, the territory we cover, and how we support the channel.`}>
+<BaseLayout
+  title="About Pittman Industrial Marketing"
+  description={`An industrial manufacturers\u2019 representative in the southeastern United States for five decades \u2014 ${manufacturerCount} lines, ${stateCount} states, and the same faces year after year.`}
+>
   <Header slot="header" />
 
   <Banner title="About Pittman Industrial Marketing" />
 
-  <!-- Story -->
+  <!--
+    Lead.
+
+    Heading in its own column rather than stacked above the prose. A single
+    centred measure inside this much page width read as a blog post, which is
+    what the client saw: the text sat in a narrow strip with equal empty
+    margins either side while every other section on the page ran the full
+    width of max-w-site. An asymmetric 5/7 split fills the container, keeps
+    the line length readable, and makes the white space look chosen.
+  -->
   <section class="py-section">
-    <div
-      class:list={[
-        'mx-auto grid max-w-site grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:gap-14',
-        aboutImage && 'lg:grid-cols-2',
-      ]}
-    >
-      {aboutImage && (
-        <div class="overflow-hidden rounded-lg shadow-lg">
-          <Image
-            src={aboutImage}
-            alt={`${brand.name} supporting a customer application`}
-            width={800}
-            height={600}
-            loading="lazy"
-            class="size-full object-cover"
-          />
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <div class="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-12 lg:gap-x-16">
+        <div class="lg:col-span-5">
+          <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+            {intro.topper}
+          </span>
+          <h2 class="mt-3 font-heading text-h2 font-bold uppercase text-text">
+            {intro.heading}
+          </h2>
         </div>
-      )}
-      <div class="space-y-5">
-        <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">Our Story</span>
-        <h2 class="font-heading text-h2 font-bold uppercase text-text">Built on relationships, driven by application expertise</h2>
-        <p class="text-text-muted leading-relaxed">
-          {brand.name} is an industrial manufacturers representative covering the
-          mid to southern Atlantic and Gulf Coast. We connect the manufacturers we
-          represent with the distributors and end users who need them — and we stay
-          involved long after the introduction.
+
+        <div class="space-y-5 lg:col-span-7">
+          {intro.paragraphs.map((paragraph, i) => (
+            <p
+              class:list={[
+                'leading-relaxed text-text-muted',
+                i === 0 && 'text-lead text-text',
+              ]}
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pull quote. Their own sentence, so it gets the room it deserves. -->
+  <section class="border-y border-border bg-surface py-section">
+    <figure class="mx-auto max-w-3xl px-4 text-center sm:px-6">
+      <svg
+        class="mx-auto size-8 text-accent"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path d="M9.6 4.8A6.6 6.6 0 0 0 3 11.4v7.8h7.2v-7.2H6.6a3 3 0 0 1 3-3V4.8Zm11.4 0a6.6 6.6 0 0 0-6.6 6.6v7.8H21v-7.2h-3.6a3 3 0 0 1 3-3V4.8Z" />
+      </svg>
+      <blockquote class="mt-5">
+        <p class="font-heading text-h2 font-medium leading-snug text-text">
+          &ldquo;{quote.text}&rdquo;
         </p>
-        <p class="text-text-muted leading-relaxed">
-          Our work is supply chain intelligence, channel support, training and
-          product application: the detail work that lowers a customer's cost per
-          unit rather than simply moving a line item.
-        </p>
+      </blockquote>
+      <figcaption class="mt-6 text-sm text-text-muted">
+        <a
+          href={quote.href}
+          class="font-bold text-text underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {quote.name}
+        </a>
+        <span class="mx-1.5 text-border" aria-hidden="true">/</span>
+        {quote.role}
+      </figcaption>
+    </figure>
+  </section>
+
+  <!--
+    Figures. Three, and no more: a wall of statistics is the self-promotion
+    the client asked us to avoid. Each one is checkable against the site
+    itself, which is the only reason to print a number at all.
+  -->
+  <section class="bg-dark py-16 sm:py-20">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <dl class="grid grid-cols-1 gap-10 text-center sm:grid-cols-3 sm:gap-8">
+        {figures.map(({ value, label }) => (
+          /*
+            flex-col-reverse, so the DOM order is the semantic one — term then
+            description — while the eye still gets the numeral first. Writing
+            the number above the label in source order would have meant either
+            a <dd> before its <dt> or a duplicate sr-only label, and the
+            duplicate is what a screen reader would read twice.
+          */
+          <div class="flex flex-col-reverse">
+            <dt class="mx-auto mt-3 max-w-[22rem] text-sm leading-relaxed text-primary-fg/70">
+              {label}
+            </dt>
+            <dd class="font-heading text-display font-bold leading-none text-accent">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- What a representative is for -->
+  <section class="py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+          {role.topper}
+        </span>
+        <h2 class="mt-3 font-heading text-h2 font-bold uppercase text-text">
+          {role.heading}
+        </h2>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {role.cards.map(({ title, body }, i) => (
+          <div class="rounded-lg border border-border bg-surface p-6 sm:p-7">
+            <span
+              class="block font-heading text-h3 font-bold text-accent-ink"
+              aria-hidden="true"
+            >
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="mt-2 font-heading text-h3 font-semibold text-text">{title}</h3>
+            <p class="mt-2.5 leading-relaxed text-text-muted">{body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- The people -->
+  <section class="border-t border-border bg-surface py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <!-- Same 5/7 split as the lead, so the two prose sections line up. -->
+      <div class="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-12 lg:gap-x-16">
+        <div class="lg:col-span-5">
+          <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+            {peopleSection.topper}
+          </span>
+          <h2 class="mt-3 font-heading text-h2 font-bold uppercase text-text">
+            {peopleSection.heading}
+          </h2>
+        </div>
+
+        <div class="space-y-5 lg:col-span-7">
+          {peopleSection.paragraphs.map((paragraph) => (
+            <p class="leading-relaxed text-text-muted">{paragraph}</p>
+          ))}
+        </div>
+      </div>
+
+      <!--
+        Faces and the way through to the roster, on one full-width line under
+        both columns. They sit outside the grid deliberately: in the left
+        column they would fall above the prose on a phone, putting the way out
+        of the section before the thing it is summarising.
+
+        Portraits are decorative — every name is already in the prose and the
+        roster captions each face. Alt text would make a screen reader read
+        eight names that are not the point of this section.
+      -->
+      <div class="mt-12 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+        <ul class="flex flex-wrap items-center gap-2.5" role="list">
+          {portraits.map((person) => (
+            <li>
+              <Image
+                src={person.portrait!}
+                alt=""
+                width={60}
+                height={60}
+                densities={[1, 2]}
+                loading="lazy"
+                decoding="async"
+                class="size-[60px] rounded-full border border-border bg-surface object-cover"
+              />
+            </li>
+          ))}
+        </ul>
+
+        <a
+          href="/about/our-team/"
+          class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded-md bg-primary px-6 py-3 text-base font-bold text-primary-fg shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:self-auto"
+        >
+          Meet the team
+          <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
       </div>
     </div>
   </section>
