@@ -139,8 +139,27 @@ const icons: Record<Audience['icon'], string> = {
             <h3 class="font-heading text-h3 font-bold uppercase leading-tight text-text">{title}</h3>
           </div>
 
+          {/*
+            text-accent-fg, not text-accent-ink. This badge used to be
+            accent-ink on bg-accent/15, which composites to 4.46:1 against
+            4.5 — it failed WCAG AA by four hundredths, and PageSpeed caught
+            it. Gold on pale gold at 12px was the real problem; the number
+            just put a figure on it.
+
+            accent-ink is fine everywhere else it is used, because everywhere
+            else it sits on plain white or bg-surface (4.97:1 there). It is
+            the accent-tinted chip underneath that pushes it under. So the
+            token is left alone and this one badge is fixed.
+
+            accent-fg is the token that already means "text on accent" — the
+            same pairing the CTA buttons use. On a /20 tint it measures about
+            14.9:1. The tint goes 15 -> 20 because a dark label makes the
+            chip read paler than it did, and the margin is enormous either
+            way. Verified in a browser with the composited background, not
+            by eye.
+          */}
           {badge && (
-            <span class="mt-4 self-start rounded-full bg-accent/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-ink">
+            <span class="mt-4 self-start rounded-full bg-accent/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-fg">
               {badge}
             </span>
           )}

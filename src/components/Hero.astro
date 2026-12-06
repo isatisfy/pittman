@@ -97,13 +97,25 @@ const {
       class="relative order-1 overflow-hidden rounded-lg shadow-xl aspect-4/3 lg:order-2"
       transition:name="hero-image"
     >
+      {/*
+        `priority` rather than loading="eager" by hand. It is Astro's shorthand
+        for the three attributes an LCP image wants together — loading="eager",
+        decoding="sync" and fetchpriority="high" — and the last of those is the
+        one that was missing. Without it a browser gives every <img> Low
+        priority until layout has run far enough to know the image is in the
+        viewport, so the hero queued behind the stylesheet and the fonts. This
+        image IS the LCP element on the homepage; telling the browser so costs
+        nothing.
+
+        One per page, and this is the one. Adding `priority` to a second image
+        would simply divide the same bandwidth two ways and help neither.
+      */}
       <Image
         src={imageSrc}
         alt={imageAlt}
         width={800}
         height={600}
-        loading="eager"
-        decoding="async"
+        priority
         class="size-full object-cover"
       />
     </div>

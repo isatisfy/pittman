@@ -38,7 +38,19 @@ const segments = Astro.url.pathname
   <div class="mx-auto max-w-site px-4 sm:px-6">
     <!-- Breadcrumb -->
     <nav aria-label="Breadcrumb" class="mb-4">
-      <ol class="flex flex-wrap items-center gap-1.5 text-sm text-primary-fg/60">
+      {/*
+        /75, not /60. White at 60% over the primary blue composites to 4.1:1,
+        under the 4.5 that 14px text needs — so the breadcrumbs failed WCAG AA
+        on every interior page of the site. PageSpeed never reported it
+        because it only audited the homepage, which has no banner.
+
+        The trail still has to read as subordinate to the current page, which
+        is full-strength primary-fg at 8.2:1. /75 measures 5.44:1 — dimmer
+        than the page you are on, comfortably readable on its own. /65 would
+        technically pass at 4.53:1 and is not worth the three hundredths of
+        margin.
+      */}
+      <ol class="flex flex-wrap items-center gap-1.5 text-sm text-primary-fg/75">
         <li>
           <a href="/" class="transition-colors hover:text-primary-fg">Home</a>
         </li>
