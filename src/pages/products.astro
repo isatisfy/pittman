@@ -9,44 +9,83 @@ import { brand } from '../config/brand';
 /**
  * PRODUCTS
  *
- * A deliberately simplified replacement for the category pages on the live
- * site, which are a grid of image tiles with no words on them at all.
+ * A one-page replacement for a whole section of the live site: an index of
+ * image tiles with no words on it, over eight category pages that each have a
+ * paragraph or two nobody ever sees unless they click in.
  *
  * WHERE THE CATEGORIES CAME FROM
- * The seven below are the top-level items in the live site's Products menu,
- * minus "Services", which is its own section of this site. They are NOT the
- * same as the tiles on the live /products/ page, and the client should settle
- * the difference:
+ * All eight live category pages, read in full. The live site disagrees with
+ * itself about what the categories even are, so for the record:
  *
- *   - The menu has "Hand & Power Tools"; the tiles do not.
- *   - The tiles have "Material Storage & Roller Tables"; the menu does not.
- *     Following the menu drops that category. If it is still a line they
- *     carry, it needs adding here.
- *   - The same category is named two ways: "Gloves, Rags, Safety, Washroom, &
- *     Wipers" in the menu, "Wipes, Rags, Gloves, & Washroom" on the tiles.
- *     The menu wording is used.
+ *   - The MENU lists "Hand & Power Tools"; the /products/ tiles do not.
+ *   - The TILES list "Material Storage & Roller Tables"; the menu does not.
+ *     An earlier draft of this page followed the menu and dropped it. That
+ *     was wrong: the page exists, it has real copy, and racking and roller
+ *     tables are plainly a line they carry. It is back, below.
+ *   - One category is named two ways — "Gloves, Rags, Safety, Washroom, &
+ *     Wipers" in the menu, "Wipes, Rags, Gloves, & Washroom" as the page's
+ *     own H1. The menu wording is used here because it names safety, which
+ *     the other does not.
+ *   - Three tiles use a singular where the page's H1 uses a plural
+ *     ("Cutting Tool", "Precision Tool"). The plural is used.
  *
- * THE DESCRIPTIONS ARE DRAFTED, NOT SOURCED
- * The live site carries no description for any category — no blurb, no intro,
- * nothing but a heading and a picture. Every `description` below was written
- * for this page from the category name and its sub-items. They state only
- * what the category plainly contains: no brands, no claims about stock,
- * lead times or capability that could not be backed up. Treat them as a first
- * draft for the client to correct.
+ * WHERE THE DESCRIPTIONS COME FROM NOW
+ * They were drafted from category names when this page was first built. They
+ * are now rewritten from the live category pages — the client's own account
+ * of what each line is, which is far better than anything inferable from a
+ * heading. The specifics below are theirs, not ours:
+ *
+ *   - Cutting tools being "a core competency", and engineers, territory
+ *     managers and R&D staff working from standard product up to 3D modeling.
+ *   - Fluids to lubricate, clean, cool, quench and disinfect; petroleum,
+ *     synthetic, water-based and blends; filtration down to 3 microns.
+ *   - Machinery from maintenance up to CNC, manual to automatic, electric and
+ *     pneumatic, "USA & Globally made".
+ *   - Marking by solid paint, liquid paint, ink, laser, etch and dot pin,
+ *     permanent or removable, up to hot steel at 2200°F.
+ *   - Metrology resting on repeatability and reproducibility, with surveys,
+ *     SOP consultation and training around it.
+ *   - Consumables sold off an on-site survey, then samples, then a quote.
+ *   - Racking and roller tables, where "our experience is steel".
+ *
+ * WHAT WAS LEFT BEHIND ON PURPOSE
+ *   - "The product range and support covers the highest caliber product in
+ *     the world." Unfalsifiable, and the page is stronger without it.
+ *   - "MARK ANYTHING!!!" — the energy is good, three exclamation marks are
+ *     not. The idea survives as "on almost anything".
+ *   - "*Certified products for Aerospace and Nuclear applications." The
+ *     asterisk on the live page has no footnote to match it. Certification
+ *     claims are exactly the kind that must not be repeated without knowing
+ *     which product holds which approval. Worth asking — it is a strong claim
+ *     if it is true, and it is currently doing nothing for them.
+ *   - "For over 40 years" on the Marking page. See the note on the About
+ *     page: against a 1973 founding it most likely means marking is a line
+ *     they took on later, but it is the client's number and needs confirming.
  *
  * SUB-CATEGORIES
- * `includes` lists the sub-items that exist in the live site's menu today.
- * Only four of the seven have any, which is why three cards show none — that
- * is the real shape of their catalogue, not an omission. They are plain text
- * rather than links on purpose: the client is deciding how sub-categories
- * should work after reviewing this page, so nothing here commits to a URL
- * structure yet.
+ * `includes` now lists the tiles on each live CATEGORY page rather than the
+ * menu's sub-items, which is why Machinery went from two entries to seven.
+ * Still plain text rather than links: several of those tiles point at
+ * members-only pages on the old site, and two on Material Storage leave the
+ * domain entirely for precisionmillwrightandmachine.com — which the client
+ * should explain before anything here links anywhere.
+ *
+ * THE INVENTORY PANEL IS CLIENT-CONFIRMED
+ * The panel below the grid exists because the client said so directly: they
+ * maintain a limited inventory of commonly used parts as a convenience to
+ * customers. Nothing on the live site says this, so it cannot be re-derived
+ * from the old pages — if this paragraph is ever deleted, that fact is gone.
+ * It is deliberately phrased as a convenience and not a stock list: no part
+ * numbers, no lead times, nothing that becomes a promise. The same fact is
+ * stated on the About page and in the "Inventory on hand" card on Services,
+ * and the three are worded to agree. Change one, change all three.
+ *
  */
 
 interface Category {
   title: string;
   description: string;
-  /** Sub-items as the live site's menu lists them. Empty where it lists none. */
+  /** The tiles on that category's page on the live site, in their order. */
   includes: string[];
   icon: string;
 }
@@ -55,49 +94,71 @@ const categories: Category[] = [
   {
     title: 'Cutting Tools & Accessories',
     description:
-      'Cutting tools and the holding that makes them work — bandsaw blades through to the tool and part holding they run in.',
+      'The deepest line on the card, and the one with the most engineering behind it. Territory managers, engineers and R&D staff between them work a job from standard tooling up to 3D-modeled turnkey work — and the holding is part of the answer as often as the cutter is.',
     includes: ['Bandsaw blades', 'Cutting tools', 'Part holding', 'Tool holding'],
     icon: 'cog',
   },
   {
     title: 'Fluids, Filtration & Air',
     description:
-      'Metalworking fluids and the equipment that keeps them in service, including recycling, parts washers and filter tanks.',
-    includes: ['Fluids', 'Fluid recycling', 'Parts washers & filter tanks'],
+      'Fluids to lubricate, clean, cool, quench and disinfect — petroleum, synthetic, water-based or blended — and everything that has to follow them. Dust and mist out of the shop air, and fluid filtration that separates down to three microns.',
+    includes: ['Fluid recycling', 'Fluids', 'Parts washers'],
     icon: 'beaker',
   },
   {
     title: 'Hand & Power Tools',
     description:
-      'Hand and power tools for the shop floor, and the accessories that go with them.',
+      'Portable tools for the skilled trades, and the accessories that go with them.',
     includes: ['Hand & power tool accessories'],
     icon: 'bolt',
   },
   {
     title: 'Machinery & Accessories',
     description:
-      'Shop machinery and the attachments that work alongside it, including saws and lift magnets.',
-    includes: ['Lift magnets', 'Saws'],
+      'Production, maintenance and task machinery — a drill press at one end, CNC production at the other. Manual or automatic, electric or pneumatic, American-built and imported.',
+    includes: [
+      'Saws',
+      'Drill presses',
+      'Grinders',
+      'Lift magnets',
+      'Milling machines',
+      'Lathes',
+      'Robotics',
+    ],
     icon: 'cube',
   },
   {
     title: 'Marking Products',
-    description: 'Marking and identification for parts, stock and tooling.',
-    includes: [],
+    description:
+      'Solid paint, liquid paint, ink, laser, etch and dot pin — permanent or removable, on almost anything. It runs from a crayon in somebody’s hand to in-line automated production marking, and as far as marks that go onto steel at 2200°F.',
+    includes: ['Manual marking', 'Portable marking', 'Automated marking'],
     icon: 'pencil',
+  },
+  {
+    title: 'Material Storage & Roller Tables',
+    description:
+      'Racking that gives safe access to heavy material, standard or designed around the bay it has to fit, and powered and non-powered roller tables for in-feed and out-feed support. The experience here is steel.',
+    includes: [
+      'Steel racking systems',
+      'Powered roller conveyor',
+      'Non-powered roller conveyor',
+      'Power discharge systems',
+      'Cross over tables',
+    ],
+    icon: 'rack',
   },
   {
     title: 'Precision Tools & Metrology',
     description:
-      'Precision measurement and inspection, from hand gauges through to metrology equipment.',
-    includes: [],
+      'Measurement that repeats and reproduces — hand-held manual tools through to wired and wireless data collection. The work around it counts as much as the instrument: on-site surveys, SOPs written for the application, and training people on what they already own.',
+    includes: ['Precision measuring tools', 'Digital & optical measuring'],
     icon: 'gauge',
   },
   {
     title: 'Gloves, Rags, Safety, Washroom, & Wipers',
     description:
-      'Consumables and personal protection — gloves, wipers and rags, safety supplies and washroom stock.',
-    includes: [],
+      'What every plant gets through: gloves, wipers and rags, safety supplies and washroom stock. Specifications vary by application more than people expect, so this one usually starts with an on-site survey, then samples, then a quote.',
+    includes: ['Cleanroom', 'Gloves', 'Rags', 'Safety', 'Washroom', 'Wipers'],
     icon: 'hand',
   },
 ];
@@ -115,12 +176,14 @@ const icons: Record<string, string> = {
   gauge:
     'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4',
   hand: 'M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11',
+  // Shelves, for racking and roller tables.
+  rack: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10',
 };
 ---
 
 <BaseLayout
   title="Products"
-  description={`The product lines ${brand.name} represents — cutting tools, fluids and filtration, hand and power tools, machinery, marking, metrology, and safety consumables.`}
+  description={`The product lines ${brand.name} represents — cutting tools, fluids and filtration, hand and power tools, machinery, marking, material storage, metrology, and safety consumables.`}
 >
   <Header slot="header" />
 
@@ -173,11 +236,49 @@ const icons: Record<string, string> = {
         ))}
       </ul>
 
-      <p class="mx-auto mt-12 max-w-2xl text-center leading-relaxed text-text-muted">
-        Looking for something that is not listed, or not sure which product suits the
-        job? Tell us about the application and we will point you at the right line and
-        the right distributor.
-      </p>
+      <!--
+        This replaces a closing paragraph that said "looking for something not
+        listed? tell us the application" — which is what the CTA below already
+        says, in better words. Two asks in a row is one too many, and the stock
+        question is the one a buyer on this page actually has.
+      -->
+      <div class="mt-12 rounded-lg border border-primary/30 bg-surface p-6 ring-1 ring-primary/10 sm:p-8 lg:mt-16 lg:p-10">
+        <div class="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-12 lg:gap-x-16">
+          <div class="lg:col-span-5">
+            <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+              On the shelf
+            </span>
+            <h2 class="mt-3 font-heading text-h2 font-bold uppercase text-text">
+              Some of it is already here
+            </h2>
+          </div>
+
+          <div class="lg:col-span-7">
+            <p class="leading-relaxed text-text-muted">
+              We are not a distributor and there is no warehouse behind this. What
+              we do keep at the Birmingham office is a limited inventory of commonly
+              used parts — the ones asked for often enough that having one on the
+              shelf saves a customer waiting on a shipment.
+            </p>
+            <p class="mt-4 leading-relaxed text-text-muted">
+              It is a convenience rather than a catalog: the list is short, and it
+              changes with what people are asking for. Tell us the machine and the
+              part, and we will say whether it is here — and if it is not, who near
+              you stocks it.
+            </p>
+
+            <a
+              href="/services/request"
+              class="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-accent px-6 py-3 text-base font-bold text-accent-fg shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+            >
+              Ask about a part
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
 
     </div>
   </section>

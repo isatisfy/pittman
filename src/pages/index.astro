@@ -13,7 +13,7 @@ import Gallery from '../components/Gallery.astro';
 import CTA from '../components/CTA.astro';
 import { brand } from '../config/brand';
 import { client } from '../data/client';
-import { stateCount } from '../data/footprint';
+import { stateCount, YearsInWords } from '../data/footprint';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -56,7 +56,7 @@ import { stateCount } from '../data/footprint';
 
 const heroDescription =
   'We are the people the manufacturers send when a product has to work in ' +
-  `your plant. Fifty years of it, across ${stateCount} states, with a ` +
+  `your plant. ${YearsInWords} years of it, across ${stateCount} states, with a ` +
   'territory manager for yours.';
 ---
 

@@ -7,18 +7,72 @@
  * file, so a line added to the card or a territory redrawn updates the copy by
  * itself and no page can quietly go stale.
  *
- * There is one figure the site prints that is NOT here, and cannot be: the
- * fifty years. Nothing in this repository knows when the company was founded,
- * and the client's own site publishes no founding year — only "five decades"
- * on the About page and "50 years of relationships" in the footer. It is
- * therefore written out in the copy that uses it, as their claim rather than
- * our calculation. If they ever give us a year, derive it here instead and the
- * number stops ageing on its own.
+ * The years in business used to be the exception — written out as "fifty"
+ * because no founding year was published anywhere. The client has since given
+ * it: 1973. It is now derived like everything else, so the copy ages by itself
+ * and nobody has to remember to change "fifty" to "sixty" in 2033.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
 import { manufacturers } from '../config/images';
 import countyMap from './territory-counties.json';
+
+/**
+ * The year Jack Pittman founded the company. Given by the client; it is not
+ * published on the live site, so this file is the only record of it and the
+ * About page is the only place it appears in words. Do not "tidy" it away.
+ */
+export const foundedYear = 1973;
+
+/**
+ * Years in business, counted at BUILD TIME.
+ *
+ * Two things follow from that, both deliberate:
+ *
+ * 1. This is a static site, so the number is baked into the HTML when the site
+ *    is built. It does not tick over on its own in a browser — it changes on
+ *    the next deploy after New Year. Any site that redeploys even occasionally
+ *    will be right; one left untouched for two years will read low, which is
+ *    the safe direction to be wrong in.
+ *
+ * 2. It increments on 1 January, not on the founding anniversary, because the
+ *    client gave a year and not a date. If they founded in December 1973 then
+ *    for most of the anniversary year this is one higher than the strictly
+ *    true figure. That is the ordinary convention for "in business since
+ *    1973", and the alternative is asking them what day it was.
+ */
+export const yearsInBusiness: number = new Date().getFullYear() - foundedYear;
+
+/**
+ * The same number spelled out, for prose — "fifty-three" reads better than
+ * "53" in the middle of a sentence, and a heading that opens with a numeral
+ * looks like a statistic rather than a sentence.
+ *
+ * Good to 99, which outlasts everyone involved.
+ */
+const ONES = [
+  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+  'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
+  'seventeen', 'eighteen', 'nineteen',
+];
+const TENS = [
+  '', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety',
+];
+
+function spell(n: number): string {
+  if (n < 20) return ONES[n] ?? String(n);
+  if (n > 99) return String(n);
+  const tens = TENS[Math.floor(n / 10)];
+  const ones = n % 10;
+  return ones ? `${tens}-${ONES[ones]}` : tens;
+}
+
+/** "fifty-three" — for mid-sentence use. */
+export const yearsInWords: string = spell(yearsInBusiness);
+
+/** "Fifty-three" — for the start of a sentence or a heading. */
+export const YearsInWords: string =
+  yearsInWords.charAt(0).toUpperCase() + yearsInWords.slice(1);
 
 /** 16 today, Xactform included — it is a real partner with no logo to show. */
 export const manufacturerCount: number = manufacturers.length;

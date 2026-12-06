@@ -12,12 +12,11 @@
  * logos on /manufacturers, look at the territory map — which is the only good
  * reason to print a number at all. Resist adding a fourth.
  *
- * Two of the three are derived in src/data/footprint.ts and cannot drift. The
- * fifty is the client's own claim and is written out; see the note in that
- * file for why it is not calculated.
+ * All three are derived in src/data/footprint.ts and cannot drift. The years
+ * are counted from the 1973 founding, so this band ages by itself.
  */
 
-import { manufacturerCount, stateCount } from '../data/footprint';
+import { manufacturerCount, stateCount, yearsInBusiness } from '../data/footprint';
 
 export interface Figure {
   /** The numeral. Short — it is set at display size. */
@@ -32,7 +31,10 @@ interface Props {
 
 const {
   figures = [
-    { value: '50', label: 'years representing industrial manufacturers in the Southeast' },
+    {
+      value: String(yearsInBusiness),
+      label: 'years representing industrial manufacturers in the Southeast',
+    },
     {
       value: String(manufacturerCount),
       label: 'manufacturers represented — cutting tools, machinery, metrology',

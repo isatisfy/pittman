@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { aboutImage as localAboutImage } from '../config/images';
+import { yearsInWords } from '../data/footprint';
 
 // No stock fallback: when no local about image is registered in
 // src/config/images.ts the image column is omitted and the copy goes
@@ -31,7 +32,7 @@ const {
   ],
   // "More About Us" said nothing. The About page now has a specific argument
   // to make, so the link names it.
-  ctaLabel = 'Why fifty years matters',
+  ctaLabel = `Why ${yearsInWords} years matters`,
   ctaHref = '/about/pittman-industrial-marketing',
   imageSrc = localAboutImage,
   imageAlt = 'Industrial components on a production floor',

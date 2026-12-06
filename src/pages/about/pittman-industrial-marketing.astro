@@ -8,7 +8,13 @@ import CTA from '../../components/CTA.astro';
 import Figures from '../../components/Figures.astro';
 import { brand } from '../../config/brand';
 import { membersWithPages } from '../../data/team';
-import { manufacturerCount, stateCount } from '../../data/footprint';
+import {
+  manufacturerCount,
+  stateCount,
+  foundedYear,
+  yearsInWords,
+  YearsInWords,
+} from '../../data/footprint';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -29,7 +35,7 @@ import { manufacturerCount, stateCount } from '../../data/footprint';
  * push the product", and that idea is now made with evidence instead of
  * assertion, which is the whole point of this rewrite.
  *
- * The client's own opening IS carried over, in substance: five decades, an
+ * The client's own opening IS carried over, in substance: the longevity, an
  * industrial manufacturers' representative, the southeastern United States,
  * the named offerings, the claim that the expertise adds no cost to the supply
  * chain, and the train-the-channel model whereby distributors — not us — sell
@@ -68,11 +74,18 @@ import { manufacturerCount, stateCount } from '../../data/footprint';
  *
  * TWO THINGS WORTH CONFIRMING WITH THE CLIENT
  *
- *  1. "50 years" is the client's own claim — the live about page says five
- *     decades and the live footer says "50 years of relationships". No
- *     founding year is published anywhere on their site, so none is stated
- *     here. If they give us one, use it: a year is worth more than a round
- *     number, and it stops the claim ageing.
+ *  1. RESOLVED. This used to say that no founding year was published anywhere
+ *     and that a year would be worth more than a round number. The client has
+ *     given it: founded 1973 by Jack Pittman. The years are now counted from
+ *     that in src/data/footprint.ts, so the claim cannot go stale, and the
+ *     founding sentence opens the lead paragraph.
+ *
+ *     One thing left to reconcile: the live Marking Products page says "For
+ *     over 40 years our solutions have provided marking in all industry
+ *     segments". Against a 1973 founding that is not a contradiction — it
+ *     reads as marking being a line they took on later — but both numbers are
+ *     the client's own and somebody should confirm which is meant before
+ *     either is leaned on harder than it is now.
  *
  *  2. The thirty-days'-notice line is the industry norm for representation
  *     agreements, not a statement about Pittman's particular contracts. It is
@@ -96,11 +109,11 @@ const portraits = membersWithPages().filter((person) => person.portrait);
 
 const intro = {
   topper: 'Who we are',
-  heading: 'Fifty years of standing behind other people\u2019s products',
+  heading: `${YearsInWords} years of standing behind other people\u2019s products`,
   paragraphs: [
-    `${brand.name} has been an industrial manufacturers\u2019 representative in the southeastern United States for five decades. The ${manufacturerCount} manufacturers we represent trust us to be their presence here \u2014 to carry their name into the plants and distributor branches we have been calling on for years, and to answer for their products when something is not right.`,
+    `${brand.name} was founded in ${foundedYear} by Jack Pittman. ${YearsInWords} years later it is still what it was then \u2014 an industrial manufacturers\u2019 representative in the southeastern United States. The ${manufacturerCount} manufacturers we represent trust us to be their presence here \u2014 to carry their name into the plants and distributor branches we have been calling on for years, and to answer for their products when something is not right.`,
     'If you have not dealt with a rep agency before: we are not a distributor, though we do keep some parts on the shelf where it saves a customer waiting on them. We are the manufacturer\u2019s sales and application people in this part of the country, and they are the ones who pay us \u2014 so our time costs you nothing, whether you end up buying anything or not. What we actually deal in is knowing which product belongs in your application, and who can get it to you.',
-    'The work itself is unglamorous and almost entirely local. A bandsaw that has stopped cutting straight. A coolant going off in the sump. A threading insert that would last twice as long in the material you are really running. A distributor\u2019s counter staff who need to know what it is they are selling. Fifty years of that is how a line card turns into a reputation.',
+    `The work itself is unglamorous and almost entirely local. A bandsaw that has stopped cutting straight. A coolant going off in the sump. A threading insert that would last twice as long in the material you are really running. A distributor\u2019s counter staff who need to know what it is they are selling. ${YearsInWords} years of that is how a line card turns into a reputation.`,
   ],
 };
 
@@ -150,7 +163,7 @@ const peopleSection = {
 
 <BaseLayout
   title="About Pittman Industrial Marketing"
-  description={`An industrial manufacturers\u2019 representative in the southeastern United States for five decades \u2014 ${manufacturerCount} lines, ${stateCount} states, and the same faces year after year.`}
+  description={`An industrial manufacturers\u2019 representative in the southeastern United States since ${foundedYear} \u2014 ${manufacturerCount} lines, ${stateCount} states, and the same faces year after year.`}
 >
   <Header slot="header" />
 

@@ -19,6 +19,7 @@
  */
 
 import AssociationLogos from './AssociationLogos.astro';
+import { YearsInWords } from '../data/footprint';
 
 interface Audience {
   title: string;
@@ -40,7 +41,7 @@ const {
   topper = 'Who we work with',
   heading = 'Three links in one supply chain',
   description =
-    'Fifty years of relationships across the mid to southern Atlantic and Gulf Coast — connecting the brands we represent, the channels that carry them, and the people who put the tools to work.',
+    `${YearsInWords} years of relationships across the mid to southern Atlantic and Gulf Coast — connecting the brands we represent, the channels that carry them, and the people who put the tools to work.`,
 
   audiences = [
     {
