@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Banner from '../components/Banner.astro';
 import CTA from '../components/CTA.astro';
 import { brand } from '../config/brand';
+import { categorySlug, type ProductCategory } from '../data/product-categories';
 
 /**
  * PRODUCTS
@@ -83,7 +84,12 @@ import { brand } from '../config/brand';
  */
 
 interface Category {
-  title: string;
+  /**
+   * Typed against src/data/product-categories.ts rather than free text. The
+   * tags on /manufacturers link to these cards by slug, so a title that
+   * drifts here would quietly break every link pointing at it.
+   */
+  title: ProductCategory;
   description: string;
   /** The tiles on that category's page on the live site, in their order. */
   includes: string[];
@@ -204,9 +210,17 @@ const icons: Record<string, string> = {
         </p>
       </div>
 
+      {/*
+        Each card carries the category's slug as its id, so /manufacturers can
+        link a tag straight to it. scroll-mt so an anchored card clears the
+        sticky header rather than landing underneath it.
+      */}
       <ul class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" role="list">
         {categories.map(({ title, description, includes, icon }) => (
-          <li class="flex flex-col rounded-lg border border-border bg-background p-6 shadow-sm">
+          <li
+            id={categorySlug(title)}
+            class="flex scroll-mt-28 flex-col rounded-lg border border-border bg-background p-6 shadow-sm"
+          >
             <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={icons[icon]} />

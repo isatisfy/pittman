@@ -7,6 +7,28 @@ import Banner from '../components/Banner.astro';
 import CTA from '../components/CTA.astro';
 import { brand } from '../config/brand';
 import { manufacturers } from '../config/images';
+import { manufacturerLines } from '../data/manufacturer-lines';
+import { categorySlug } from '../data/product-categories';
+
+/**
+ * Join each logo to what that manufacturer actually makes.
+ *
+ * The throw is the point. The two lists are keyed by name in separate files,
+ * so adding a logo without adding a description would otherwise render a tile
+ * with a heading and a blank space under it — the exact failure this page was
+ * rewritten to fix, reintroduced quietly. Failing the build says so loudly.
+ */
+const partners = manufacturers.map((manufacturer) => {
+  const line = manufacturerLines[manufacturer.name];
+  if (!line) {
+    throw new Error(
+      `No entry for "${manufacturer.name}" in src/data/manufacturer-lines.ts. ` +
+        'Every manufacturer on this page needs a sentence saying what they make — ' +
+        'read it off their own site rather than guessing from the name.',
+    );
+  }
+  return { ...manufacturer, ...line };
+});
 
 /**
  * MANUFACTURERS
@@ -21,18 +43,26 @@ import { manufacturers } from '../config/images';
  * the part about testing time and off-line validation. Nothing is claimed
  * that the original did not claim.
  *
- * LOGOS
- * Sixteen partners, in the order the live site lists them. They deliberately
- * do not link anywhere — the client asked for that, and the per-manufacturer
- * pages on the live site are not being carried over yet.
+ * THE PARTNERS
+ * Sixteen, in the order the live site lists them. Each now carries one line
+ * saying what it makes and tags for the categories it supplies, because a
+ * wall of sixteen logos told a buyer nothing: "Hangsterfer's" means coolant
+ * only if you already knew that. The sentences live in
+ * src/data/manufacturer-lines.ts, which documents where each came from — the
+ * manufacturer's own site in fourteen cases, flagged in the other two.
  *
- * Xactform has no logo anywhere on the client's site, so its tile renders the
+ * The LOGOS still link nowhere. That was the client's instruction and it has
+ * not changed; the per-manufacturer pages on the live site sit behind a login
+ * wall and are not being carried over. The category tags are the only links,
+ * and they point further into this site rather than out of it.
+ *
+ * Xactform has no logo anywhere on the client's site, so its entry renders the
  * name as a wordmark instead. Dropping a real partner for want of an image
  * would be the wrong trade; a tile that looks slightly different is not.
  *
- * Logo alt text is empty ON PURPOSE. Each name is already printed under its
- * logo, so captioning the image too would make a screen reader read every
- * manufacturer twice. The image is decorative; the name beneath it is not.
+ * Logo alt text is empty ON PURPOSE. Each name is already printed beside its
+ * logo as a heading, so captioning the image too would make a screen reader
+ * read every manufacturer twice. The image is decorative; the name is not.
  */
 
 const intro = {
@@ -45,7 +75,7 @@ const intro = {
 const points = [
   {
     title: 'Testing that respects your time',
-    body: 'Applying a new technology takes testing, and that testing takes time out of production. We make every effort to keep the trialling that happens in your plant to the minimum it can be.',
+    body: 'Applying a new technology takes testing, and that testing takes time out of production. We make every effort to keep the trialing that happens in your plant to the minimum it can be.',
   },
   {
     title: 'Validated before it reaches your floor',
@@ -75,13 +105,18 @@ const points = [
         <p class="mt-4 leading-relaxed text-text-muted">{intro.lead}</p>
       </div>
 
-      <ul
-        class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4"
-        role="list"
-      >
-        {manufacturers.map(({ name, src }) => (
-          <li class="flex flex-col items-center justify-between rounded-lg border border-border bg-background p-5 text-center shadow-sm">
-            <div class="flex h-16 w-full items-center justify-center">
+      {/*
+        TWO COLUMNS, NOT FOUR. This was a four-across grid of logo tiles with
+        a name under each, which is the right shape for a wall of logos and
+        the wrong one for a wall of sentences — at four columns a description
+        gets about 230px and breaks into seven lines. Two columns give each
+        entry room to say something. Sixteen divides evenly by one and by two,
+        so no row is ever left short at either width.
+      */}
+      <ul class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6" role="list">
+        {partners.map(({ name, src, makes, categories }) => (
+          <li class="flex flex-col gap-5 rounded-lg border border-border bg-background p-6 shadow-sm sm:flex-row sm:gap-6">
+            <div class="flex h-16 w-full shrink-0 items-center justify-center sm:w-[150px] sm:justify-start">
               {src ? (
                 <Image
                   src={src}
@@ -91,14 +126,15 @@ const points = [
                   densities={[1, 2]}
                   loading="lazy"
                   decoding="async"
+                  class="max-h-full w-auto object-contain"
                 />
               ) : (
                 /*
                   Stands in for the missing logo, so it is decorative in the
                   same way the logo images are and carries aria-hidden for the
-                  same reason: the caption below is what should be read out.
-                  Without that, this one name would be announced twice while
-                  the other fifteen are announced once.
+                  same reason: the heading beside it is what should be read
+                  out. Without that, this one name would be announced twice
+                  while the other fifteen are announced once.
                 */
                 <span
                   aria-hidden="true"
@@ -108,7 +144,30 @@ const points = [
                 </span>
               )}
             </div>
-            <p class="mt-4 text-sm font-medium leading-snug text-text-muted">{name}</p>
+
+            <div class="min-w-0">
+              <h3 class="font-heading text-h3 font-semibold leading-snug text-text">{name}</h3>
+              <p class="mt-2 leading-relaxed text-text-muted">{makes}</p>
+
+              {/*
+                The categories this one supplies, linking to its card on
+                /products. These are the only links on the page: the logos
+                themselves still go nowhere, which is what the client asked
+                for. A tag points further into this site, not out of it.
+              */}
+              <ul class="mt-4 flex flex-wrap gap-2" role="list">
+                {categories.map((category) => (
+                  <li>
+                    <a
+                      href={`/products#${categorySlug(category)}`}
+                      class="inline-block rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      {category}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
         ))}
       </ul>
