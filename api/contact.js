@@ -25,6 +25,13 @@
  *                       sender, NOT the person who filled in the form.
  *   CONTACT_TO_EMAIL    optional. Defaults to the address below.
  *
+ *   CONTACT_TO_SERVICE  optional. Where /services/request lands. It is not a
+ *                       special case in the code — "service" is posted as the
+ *                       slug and resolves through exactly the same lookup as a
+ *                       person's, so it needs no handling of its own. Unset,
+ *                       service requests go to the main inbox carrying a line
+ *                       saying they were meant for service.
+ *
  *   CONTACT_TO_<SLUG>   one per team member who has their own contact page,
  *                       with the slug upper-cased and hyphens as underscores:
  *                         CONTACT_TO_JOHN_PITTMAN
@@ -80,6 +87,22 @@ const ERROR_PATH = `${DEFAULT_RETURN_PATH}?error=send`;
 /** Refuse absurd payloads before doing any work. A real message is a few KB. */
 const MAX_BODY_BYTES = 64 * 1024;
 
+/**
+ * Most boxes anyone can tick on the service request form. The form offers
+ * eleven; this is headroom for a few more without being a vector for a
+ * thousand-line email.
+ *
+ * The values are deliberately NOT checked against a list of the eleven. A
+ * whitelist would have to live in two places — here and in the Astro page
+ * that draws the checkboxes — and the day someone adds a box to the form and
+ * not to this file, the new one would vanish silently on the way to the
+ * inbox. A dropped symptom on a repair request is worse than an odd string in
+ * an email, and an odd string is already possible through the message field.
+ * They are capped, stripped to a sane charset, and HTML-escaped like
+ * everything else here.
+ */
+const MAX_ISSUES = 20;
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -119,6 +142,9 @@ export default async function handler(req, res) {
     return redirect(res, errorPath);
   }
 
+  // null for an ordinary message; the machine and site details for a repair.
+  const service = readServiceRequest(fields);
+
   const { to, intendedFor } = resolveRecipient(fields.get('to'));
   const from = process.env.CONTACT_FROM_EMAIL;
   const apiKey = process.env.RESEND_API_KEY;
@@ -136,7 +162,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    await sendEmail({ apiKey, from, to, name, email, phone, company, message, intendedFor });
+    await sendEmail({ apiKey, from, to, name, email, phone, company, message, intendedFor, service });
   } catch (err) {
     console.error('[contact] send failed:', err);
     return redirect(res, errorPath);
@@ -179,6 +205,50 @@ function resolveRecipient(rawSlug) {
 }
 
 /**
+ * The machine and site details from /services/request, or null for an
+ * ordinary message.
+ *
+ * Gated on an explicit `form=service` marker rather than on "did any machine
+ * field arrive", so an ordinary contact form can never half-trip this by
+ * accident and a service request with every machine box left blank still
+ * announces itself as a service request — which is the case where the office
+ * most needs to know what kind of enquiry it is reading.
+ *
+ * Everything is trimmed and length-capped here, at the edge. The body is
+ * already refused above MAX_BODY_BYTES, so this is not about protecting
+ * memory: it is so that one long field cannot push the symptoms off the
+ * bottom of somebody's phone screen.
+ */
+function readServiceRequest(fields) {
+  if (fields.get('form') !== 'service') return null;
+
+  const text = (key, max = 120) => (fields.get(key) || '').trim().slice(0, max);
+
+  return {
+    brand: text('machine_brand'),
+    model: text('machine_model'),
+    serial: text('machine_serial'),
+    site: {
+      address: text('site_address'),
+      city: text('site_city'),
+      state: text('site_state', 40),
+      zip: text('site_zip', 20),
+    },
+    issues: fields
+      .getAll('issues')
+      .map((issue) => issue.trim().replace(/[^\w\s/&'()-]/g, '').slice(0, 40))
+      .filter(Boolean)
+      .slice(0, MAX_ISSUES),
+  };
+}
+
+/** "123 Main St, Birmingham, AL, 35211" from whichever parts were filled in. */
+function formatSite(site) {
+  const locality = [site.city, site.state].filter(Boolean).join(', ');
+  return [site.address, locality, site.zip].filter(Boolean).join(', ');
+}
+
+/**
  * Only ever an absolute path on this site.
  *
  * The form supplies this, so without the check it would be an open redirect:
@@ -202,7 +272,7 @@ function safeReturnPath(value) {
  * reply_to is the point of this: it is set to whoever filled in the form, so
  * hitting reply in the inbox answers the customer rather than the website.
  */
-async function sendEmail({ apiKey, from, to, name, email, phone, company, message, intendedFor }) {
+async function sendEmail({ apiKey, from, to, name, email, phone, company, message, intendedFor, service }) {
   // Only set when the slug did not resolve to a configured address. It is the
   // difference between a lead the office can forward and one nobody knows was
   // meant for someone else.
@@ -210,6 +280,23 @@ async function sendEmail({ apiKey, from, to, name, email, phone, company, messag
     ? `NOTE: this was sent from the page for "${intendedFor}", but no address ` +
       `is configured for them, so it came here instead. Please forward it.`
     : null;
+
+  // The machine block goes ABOVE the free text on purpose. Whoever picks this
+  // up wants to know which saw and what it is doing before they read the
+  // paragraph about it, and on a phone the top of the mail is all they get.
+  const site = service ? formatSite(service.site) : '';
+
+  const serviceLines = service
+    ? [
+        '-- MACHINE --',
+        `Brand:   ${service.brand || '(not given)'}`,
+        `Model:   ${service.model || '(not given)'}`,
+        `Serial:  ${service.serial || '(not given)'}`,
+        `Issues:  ${service.issues.length ? service.issues.join(', ') : '(none ticked)'}`,
+        site ? `Site:    ${site}` : null,
+        '',
+      ]
+    : [];
 
   const lines = [
     misrouted,
@@ -219,6 +306,7 @@ async function sendEmail({ apiKey, from, to, name, email, phone, company, messag
     phone ? `Phone:   ${phone}` : null,
     company ? `Company: ${company}` : null,
     '',
+    ...serviceLines,
     message,
   ].filter((line) => line !== null);
 
@@ -232,9 +320,10 @@ async function sendEmail({ apiKey, from, to, name, email, phone, company, messag
       from,
       to: [to],
       reply_to: email,
-      subject: intendedFor
-        ? `Website enquiry from ${name} (for ${intendedFor})`
-        : `Website enquiry from ${name}`,
+      // A service request says so in the subject line. Someone triaging an
+      // inbox on a phone should be able to tell a broken saw from a sales
+      // enquiry without opening either.
+      subject: subjectFor({ name, intendedFor, service }),
       text: lines.join('\n'),
       html:
         (misrouted
@@ -246,6 +335,16 @@ async function sendEmail({ apiKey, from, to, name, email, phone, company, messag
         (phone ? row('Phone', phone) : '') +
         (company ? row('Company', company) : '') +
         '</tbody></table>' +
+        (service
+          ? '<h3 style="margin:18px 0 6px;font:bold 14px sans-serif">Machine</h3>' +
+            '<table cellpadding="0" cellspacing="0"><tbody>' +
+            row('Brand', service.brand || '(not given)') +
+            row('Model', service.model || '(not given)') +
+            row('Serial', service.serial || '(not given)') +
+            row('Issues', service.issues.length ? service.issues.join(', ') : '(none ticked)') +
+            (site ? row('Site', site) : '') +
+            '</tbody></table>'
+          : '') +
         `<hr><div style="white-space:pre-wrap">${escapeHtml(message)}</div>`,
     }),
   });
@@ -255,6 +354,17 @@ async function sendEmail({ apiKey, from, to, name, email, phone, company, messag
     const detail = await response.text().catch(() => '<no body>');
     throw new Error(`Resend responded ${response.status}: ${detail}`);
   }
+}
+
+/**
+ * The subject line. Four cases, and the misrouted note survives all of them —
+ * it is the only thing that tells the office a mail landed with them because
+ * a CONTACT_TO_ variable is missing, rather than because it was addressed to
+ * them.
+ */
+function subjectFor({ name, intendedFor, service }) {
+  const kind = service ? 'Service request' : 'Website enquiry';
+  return intendedFor ? `${kind} from ${name} (for ${intendedFor})` : `${kind} from ${name}`;
 }
 
 function row(label, value) {

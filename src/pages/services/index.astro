@@ -1,0 +1,238 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Banner from '../../components/Banner.astro';
+import CTA from '../../components/CTA.astro';
+import { brand } from '../../config/brand';
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ * SERVICES
+ * ─────────────────────────────────────────────────────────────────────────────
+ * THE THING THIS PAGE WAS MISSING
+ *
+ * It listed four capabilities — supply chain intelligence, channel support,
+ * training, product application — drafted from the positioning line in
+ * brand.ts. All four are real. But they are the representation half of the
+ * business, and the live site has another half this site had no trace of.
+ *
+ * The site being replaced carries TWO service pages, both with a working
+ * Service Request form on them:
+ *
+ *   /services/          a list of fifteen one-to-four-word labels
+ *   /machine-repair-par  "Machine Repair & Parts", six more labels
+ *
+ * Neither describes anything. But the form underneath them does: it takes a
+ * brand, a model and a serial number, and offers a checklist of eleven
+ * symptoms — blade guides, cut quality, electrical, feed, mechanical, out of
+ * square cut, parts, preventive maintenance, shuttle, tilt, vise.
+ *
+ * Shuttle, vise, tilt, blade guides and out-of-square cut are a horizontal
+ * bandsaw's vocabulary. So the repair business is real, it is mostly sawing
+ * machines, and it had been dropped from the rebuild entirely — along with
+ * the only route a customer had for reporting a broken machine. That is a
+ * lost function, not a design preference, which is why this page now has a
+ * machine service half and /services/request exists.
+ *
+ * WHAT IS SAID HERE, AND WHAT IS NOT
+ *
+ * The live pages give no detail whatsoever about the repair side: no brands
+ * serviced, no geography, no response time, no on-site versus in-shop, no
+ * technicians, no certifications, no loaner equipment, no pricing. None of
+ * that is invented here. Everything below is sourced:
+ *
+ *   sawing machines    the symptom checklist on the live form
+ *   factory-trained    Jeremy Roberts' bio in src/data/team.ts, which also
+ *                      says he does the service and the PM himself
+ *   parts on the shelf the client's own correction to the About page
+ *   installation       "Turn key installation solutions", live /services/
+ *   site surveys       "User site surveys", live /services/
+ *
+ * FOUR LABELS FROM THE LIVE LIST ARE NOT CARRIED OVER, ON PURPOSE
+ *
+ * Nobody can tell what they mean, and guessing would put words in the
+ * client's mouth on a page customers buy from:
+ *
+ *   "Customer service - Oracle, Peoplesoft, SAP"  EDI and punchout against a
+ *     customer's ERP? Or that they run one? Those are different offers.
+ *   "Intelligence modeling"   unexplained.
+ *   "Finish manufacturing"    a finishing process, or finished goods?
+ *   "Digital marketing" / "Sales enablement tools"  read as things they use
+ *     rather than things they sell, so they are support for channel partners
+ *     at best. Ask before promoting either to a service.
+ *
+ * Ask the client what these are. Any that turn out to be real belong here.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+const intro = {
+  topper: 'What we do',
+  heading: 'Two halves to the job',
+  lead:
+    'One half is representation: putting the right product in front of the right plant and standing behind it afterwards. The other half is a service bench — we repair and maintain the machines as well as sell them, which is not something most representatives do.',
+};
+
+// The representation side. Drawn from the company's own positioning in
+// src/config/brand.ts — "supply chain intelligence, channel support,
+// training, and product application that lowers user CPU's" — and sharpened
+// to say what each actually involves. Still worth confirming the wording.
+const representation = [
+  {
+    title: 'Supply chain intelligence',
+    description:
+      'We track availability, lead times and sourcing conditions across the lines we represent, and pass it back to distributors and end users before it becomes a problem. Planning around real supply beats reacting to a missed delivery.',
+  },
+  {
+    title: 'Channel support',
+    description:
+      'Day-to-day work alongside distributor sales teams: positioning the line card, helping with quotes, and following an opportunity from first inquiry through to a delivered order. The manufacturer gets coverage; the channel gets a direct line to answers.',
+  },
+  {
+    title: 'Training',
+    description:
+      'Product and application training for distributor staff and end-user maintenance teams, on site or remote. A counter salesperson or a plant technician who understands the product specifies it correctly and calls back less often.',
+  },
+  {
+    title: 'Product application',
+    description:
+      'Matching the product to the actual conditions of the job — the material, the machine and the tolerance you are really holding. Getting that right is what lowers a cost per unit. Quoting the cheapest line item rarely does.',
+  },
+  {
+    title: 'Site surveys',
+    description:
+      'Walking the plant to see what is actually running before anyone recommends anything. It is the step that catches the problem nobody wrote down.',
+  },
+  {
+    title: 'Inventory on hand',
+    description:
+      'We are not a distributor and we do not carry a warehouse, but we do keep some parts on the shelf where having them saves a customer waiting on a shipment.',
+  },
+];
+
+const machineService = [
+  {
+    title: 'Machine repair',
+    body: 'Cutting out of square, a feed that will not hold, a shuttle or a vise misbehaving. Tell us the brand, the model and what it is doing, and we will work out whether it is a part, an adjustment or a visit.',
+  },
+  {
+    title: 'Preventive maintenance',
+    body: 'Scheduled, rather than waiting for the morning it stops. Jeremy Roberts is factory-trained on bandsaws and does the service and the maintenance himself — not something every representative can offer.',
+  },
+  {
+    title: 'Parts',
+    body: 'For the machines we represent. Some are on our own shelf; the rest we chase through the manufacturer so you are not doing it yourself.',
+  },
+  {
+    title: 'Installation',
+    body: 'Turn-key installation when a new machine goes in, so it is set up and cutting properly rather than arriving on a pallet and becoming your problem.',
+  },
+];
+
+const icons = [
+  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />',
+  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />',
+  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />',
+  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />',
+  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />',
+  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />',
+];
+---
+
+<BaseLayout
+  title="Services"
+  description={`Representation, application support and machine service from ${brand.name} — repair, preventive maintenance and parts across the mid to southern Atlantic and Gulf Coast.`}
+>
+  <Header slot="header" />
+
+  <Banner title="Our Services" />
+
+  <section class="py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+          {intro.topper}
+        </span>
+        <h2 class="mt-3 font-heading text-h2 font-bold uppercase text-text">{intro.heading}</h2>
+        <p class="mt-4 leading-relaxed text-text-muted">{intro.lead}</p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+        {representation.map((service, i) => (
+          <div class="flex gap-5 rounded-lg border border-border bg-background p-6 shadow-sm">
+            <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[i % icons.length]} />
+            </div>
+            <div>
+              <h3 class="font-heading text-h3 font-semibold text-text">{service.title}</h3>
+              <p class="mt-2 leading-relaxed text-text-muted">{service.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!--
+    Machine service. Visually separated because it is a different offer with a
+    different route out of it: representation ends in a conversation, this
+    ends in a form with a serial number on it.
+  -->
+  <section class="border-y border-border bg-surface py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <div class="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-12 lg:gap-x-16">
+        <div class="lg:col-span-5">
+          <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+            Machine service
+          </span>
+          <h2 class="mt-3 font-heading text-h2 font-bold uppercase text-text">
+            We fix them, not just sell them
+          </h2>
+          <p class="mt-5 leading-relaxed text-text-muted">
+            Most representatives stop at the order. We keep a service side as
+            well — repair and preventive maintenance on the machines we carry,
+            the parts that go with them, and installation when something new
+            goes in. Sawing machines are the bulk of it.
+          </p>
+
+          <div class="mt-8 rounded-lg border border-primary/30 bg-background p-6 ring-1 ring-primary/10">
+            <h3 class="font-heading text-h3 font-semibold text-text">
+              Machine down, or due a service?
+            </h3>
+            <p class="mt-2 leading-relaxed text-text-muted">
+              Send us the brand, the model and the serial, and tick what it is
+              doing. That is enough for us to arrive with the right part in
+              the van rather than coming twice.
+            </p>
+            <a
+              href="/services/request"
+              class="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-accent px-6 py-3 text-base font-bold text-accent-fg shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+            >
+              Request service or parts
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7" role="list">
+          {machineService.map(({ title, body }) => (
+            <li class="rounded-lg border border-border bg-background p-6">
+              <h3 class="font-heading text-h3 font-semibold text-text">{title}</h3>
+              <p class="mt-2.5 leading-relaxed text-text-muted">{body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CTA
+    title="Not sure which of those you need?"
+    description="Describe the application — what you are running, in what material, and where it is going wrong. That is usually enough for us to tell you what would help, and it costs you nothing to ask."
+    buttonText="Describe your application »"
+  />
+
+  <Footer slot="footer" />
+</BaseLayout>

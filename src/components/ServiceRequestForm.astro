@@ -1,0 +1,248 @@
+---
+/**
+ * SERVICE REQUEST FORM
+ *
+ * Replaces "Service Request (#7)" on the live WordPress site, which sits on
+ * both /services/ and /machine-repair-par/ and is the only way a customer
+ * currently has of reporting a broken machine. Posts to the same
+ * api/contact.js as the ordinary contact form and works with JavaScript off.
+ *
+ * HOW IT ROUTES
+ * `to` is the slug "service", not an address — exactly like a territory
+ * manager's page posting their own slug. The handler resolves it to
+ * CONTACT_TO_SERVICE at request time. Unset, it falls back to the main inbox
+ * carrying a line saying it was meant for service, so a request is misrouted
+ * rather than lost. No address is in this repository.
+ *
+ * `form=service` is what makes the handler treat it as a repair rather than
+ * an enquiry: it changes the subject line and adds the machine block to the
+ * top of the mail. Without it the machine fields would be silently ignored.
+ *
+ * THE CHECKLIST
+ * Carried over verbatim in substance from the live form, which offers these
+ * eleven. Five of them — blade guides, shuttle, vise, tilt, out of square cut
+ * — are horizontal bandsaw terms, which is how we know what this service
+ * business actually works on; the live site never says so in words.
+ *
+ * "Preventive Maintenance" is spelled correctly here. The live form has
+ * "Preventive Maintence", and a typo is not worth carrying over faithfully.
+ *
+ * WHAT IS DELIBERATELY MISSING
+ * The live form takes two file uploads, two image uploads and a URL. None of
+ * that is here: uploads need somewhere to put them, a size limit and a scan,
+ * and none of those decisions have been made. A photograph of the cut is
+ * genuinely useful on a repair request, so this is worth revisiting — the
+ * field note below tells the customer to expect to be asked for one.
+ */
+
+interface Props {
+  /** Where the handler sends the visitor back to if sending fails. */
+  returnTo: string;
+  class?: string;
+}
+
+const { returnTo, class: className } = Astro.props;
+
+/** As the live form lists them, alphabetical, with the typo corrected. */
+const ISSUES = [
+  'Blade guides',
+  'Cut quality',
+  'Electrical',
+  'Feed',
+  'Mechanical',
+  'Out of square cut',
+  'Parts',
+  'Preventive maintenance',
+  'Shuttle',
+  'Tilt',
+  'Vise',
+];
+
+const field =
+  'min-h-[44px] rounded-md border border-border bg-background px-4 py-2.5 text-text transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
+const legend = 'font-heading text-h3 font-semibold text-text';
+const labelText = 'text-sm font-medium text-text';
+const required = '<span class="text-accent-ink" aria-hidden="true">*</span>';
+---
+
+<div class:list={className}>
+  <!-- Same panel and the same id as ContactForm, revealed by the script below
+       when the handler sends the visitor back with ?error. -->
+  <div
+    id="contact-error"
+    role="alert"
+    tabindex="-1"
+    class="mb-6 hidden rounded-md border border-accent-ink/40 bg-accent/10 p-4"
+  >
+    <p class="text-sm font-bold text-text">That request didn&rsquo;t send.</p>
+    <p class="mt-1.5 text-sm text-text-muted">
+      Something went wrong at our end — please try again. If it keeps failing, call
+      <a href="tel:205-916-2828" class="font-semibold text-primary underline">(205) 916-2828</a>
+      and we will take the details over the phone.
+    </p>
+  </div>
+
+  <form name="service-request" method="POST" action="/api/contact" class="flex flex-col gap-10">
+    <!-- Honeypot: bots fill in every field they find and the handler drops
+         anything that arrives with a value in this one. -->
+    <p class="hidden" aria-hidden="true">
+      <label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </p>
+
+    <input type="hidden" name="to" value="service" />
+    <input type="hidden" name="form" value="service" />
+    <input type="hidden" name="return_to" value={returnTo} />
+
+    <fieldset class="flex flex-col gap-5">
+      <legend class={legend}>Who you are</legend>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>Name <Fragment set:html={required} /></span>
+          <input type="text" name="name" required autocomplete="name" class={field} />
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>Company</span>
+          <input type="text" name="company" autocomplete="organization" class={field} />
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>Email <Fragment set:html={required} /></span>
+          <input type="email" name="email" required autocomplete="email" class={field} />
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>Phone</span>
+          <input type="tel" name="phone" autocomplete="tel" inputmode="tel" class={field} />
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-5">
+      <legend class={legend}>The machine</legend>
+      <p class="-mt-2 text-sm text-text-muted">
+        The serial number is the one that saves the most time. It is usually on
+        a plate on the frame.
+      </p>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>Brand</span>
+          <input type="text" name="machine_brand" class={field} />
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>Model</span>
+          <input type="text" name="machine_model" class={field} />
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>Serial number</span>
+          <input type="text" name="machine_serial" class={field} />
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-4">
+      <legend class={legend}>What is it doing?</legend>
+      <p class="-mt-1 text-sm text-text-muted">Tick everything that applies.</p>
+
+      <ul class="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        {ISSUES.map((issue) => (
+          <li>
+            {/*
+              min-h-[44px] on the label, not the checkbox: the whole row is the
+              target, which matters on a phone in a workshop.
+            */}
+            <label class="flex min-h-[44px] cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                name="issues"
+                value={issue}
+                class="size-5 shrink-0 cursor-pointer rounded border-border text-primary focus:ring-2 focus:ring-primary/20"
+              />
+              <span class="text-text">{issue}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-5">
+      <legend class={legend}>Where the machine is</legend>
+      <p class="-mt-2 text-sm text-text-muted">
+        Only if it is somewhere other than your main address.
+      </p>
+
+      <label class="flex flex-col gap-1.5">
+        <span class={labelText}>Address</span>
+        <input type="text" name="site_address" autocomplete="street-address" class={field} />
+      </label>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>City</span>
+          <input type="text" name="site_city" autocomplete="address-level2" class={field} />
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>State</span>
+          <input type="text" name="site_state" autocomplete="address-level1" class={field} />
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class={labelText}>ZIP</span>
+          <input type="text" name="site_zip" autocomplete="postal-code" inputmode="numeric" class={field} />
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-5">
+      <legend class={legend}>Tell us about it</legend>
+
+      <label class="flex flex-col gap-1.5">
+        <span class={labelText}>
+          What is happening, and since when? <Fragment set:html={required} />
+        </span>
+        <textarea
+          name="message"
+          rows="6"
+          required
+          class={`${field} min-h-[140px] resize-y`}
+        ></textarea>
+        <span class="text-sm text-text-muted">
+          As much detail as you can. What it was cutting, what changed, what you
+          have already tried. If you can photograph the cut or the fault, say so
+          and we will ask you for it.
+        </span>
+      </label>
+    </fieldset>
+
+    <button
+      type="submit"
+      class="inline-flex min-h-[44px] cursor-pointer items-center justify-center self-start rounded-md bg-accent px-8 py-3 text-base font-bold text-accent-fg shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+    >
+      Send service request
+    </button>
+  </form>
+</div>
+
+<script>
+  /**
+   * Identical to the one in ContactForm, and deliberately so: both panels use
+   * the id "contact-error" and only one of them is ever on a page. Shows the
+   * panel when the handler has sent us back with ?error, and moves focus to it
+   * so it is announced rather than merely drawn.
+   */
+  function showServiceRequestError() {
+    const alert = document.getElementById('contact-error');
+    if (!alert) return;
+    const failed = new URLSearchParams(window.location.search).has('error');
+    alert.classList.toggle('hidden', !failed);
+    if (failed) alert.focus();
+  }
+
+  document.addEventListener('astro:page-load', showServiceRequestError);
+  showServiceRequestError();
+</script>

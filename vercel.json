@@ -11,7 +11,9 @@
     { "source": "/about/john-pittman", "destination": "/about/our-team/john-pittman" },
     { "source": "/about/amanda-hudson", "destination": "/about/our-team/amanda-hudson" },
     { "source": "/about/liz-pittman", "destination": "/about/our-team/liz-pittman" },
-    { "source": "/about/anna-roberts", "destination": "/about/our-team/anna-roberts" }
+    { "source": "/about/anna-roberts", "destination": "/about/our-team/anna-roberts" },
+    { "source": "/service", "destination": "/services" },
+    { "source": "/machine-repair-par", "destination": "/services" }
   ],
   "headers": [
     {

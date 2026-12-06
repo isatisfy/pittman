@@ -18,6 +18,13 @@ import robotsTxt from 'astro-robots-txt';
  * They do NOT fire under `npm run preview`: the host handles them, not the
  * build. The only way to see them work is a deployment.
  *
+ * Two of them are not people. The live site reaches its service content by
+ * two paths — /service (and /services, which this site already answers) and
+ * /machine-repair-par, the "Service" item in its top navigation. Both now
+ * land on /services, which carries the machine service section and the way
+ * through to /services/request. Without them, the one route a customer has
+ * for reporting a broken machine 404s the day the domain is cut over.
+ *
  * (This note used to be a "_comment_redirects" key inside vercel.json itself.
  * Vercel's schema sets additionalProperties:false, so that key failed the
  * deployment before the build even started. JSON has no comments; prose about
