@@ -1182,10 +1182,19 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<CTA />"
+              "html": "<!-- The map and every direct line are already above, so this is only for\n       the visitor who could not tell which territory is theirs. -->"
             },
             {
               "id": "r-code-1f",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<CTA\n    title=\"Not sure who covers you?\"\n    description=\"Call the office and we will put you with the right territory manager. If you already know who you need, everyone above has their own line and their own form.\"\n    buttonText=\"Contact the office »\"\n  />"
+            },
+            {
+              "id": "r-code-zj",
               "tag": "astro-code",
               "attrs": {
                 "builder-data-element": "code"
@@ -1464,53 +1473,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<!--\n    Figures. Three, and no more: a wall of statistics is the self-promotion\n    the client asked us to avoid. Each one is checkable against the site\n    itself, which is the only reason to print a number at all.\n  -->"
-            },
-            {
-              "id": "r-section-c2",
-              "tag": "section",
-              "classes": [
-                "bg-dark",
-                "py-16",
-                "sm:py-20"
-              ],
-              "children": [
-                {
-                  "id": "r-div-c3",
-                  "tag": "div",
-                  "classes": [
-                    "mx-auto",
-                    "max-w-site",
-                    "px-4",
-                    "sm:px-6"
-                  ],
-                  "children": [
-                    {
-                      "id": "r-dl-c4",
-                      "tag": "dl",
-                      "classes": [
-                        "grid",
-                        "grid-cols-1",
-                        "gap-10",
-                        "text-center",
-                        "sm:grid-cols-3",
-                        "sm:gap-8"
-                      ],
-                      "children": [
-                        {
-                          "id": "r-code-c5",
-                          "tag": "astro-code",
-                          "attrs": {
-                            "builder-data-element": "code"
-                          },
-                          "children": [],
-                          "html": "{figures.map(({ value, label }) => (\n          /*\n            flex-col-reverse, so the DOM order is the semantic one — term then\n            description — while the eye still gets the numeral first. Writing\n            the number above the label in source order would have meant either\n            a <dd> before its <dt> or a duplicate sr-only label, and the\n            duplicate is what a screen reader would read twice.\n          */\n          <div class=\"flex flex-col-reverse\">\n            <dt class=\"mx-auto mt-3 max-w-[22rem] text-sm leading-relaxed text-primary-fg/70\">\n              {label}\n            </dt>\n            <dd class=\"font-heading text-display font-bold leading-none text-accent\">\n              {value}\n            </dd>\n          </div>\n        ))}"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "html": "<Figures />"
             },
             {
               "id": "r-code-c6",
@@ -1778,7 +1741,7 @@
                             "sm:self-auto"
                           ],
                           "attrs": {
-                            "href": "/about/our-team/"
+                            "href": "/about/our-team"
                           },
                           "text": "Meet the team",
                           "children": [
@@ -1811,7 +1774,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<CTA />"
+              "html": "<CTA\n    title=\"Ask us before you specify it\"\n    description=\"A second opinion on an application, a quote or a new line costs you nothing — the manufacturers pay us, not you. We would far rather be asked early than called in afterwards.\"\n    buttonText=\"Get in touch »\"\n  />"
             },
             {
               "id": "r-code-ct",
@@ -1832,7 +1795,7 @@
           "rules": []
         }
       ],
-      "frontmatter": "import { Image } from 'astro:assets';\nimport BaseLayout from '../../layouts/BaseLayout.astro';\nimport Header from '../../components/Header.astro';\nimport Footer from '../../components/Footer.astro';\nimport Banner from '../../components/Banner.astro';\nimport CTA from '../../components/CTA.astro';\nimport { brand } from '../../config/brand';\nimport { manufacturers } from '../../config/images';\nimport { membersWithPages } from '../../data/team';\nimport countyMap from '../../data/territory-counties.json';\n\n/**\n * ─────────────────────────────────────────────────────────────────────────────\n * ABOUT PITTMAN INDUSTRIAL MARKETING\n * ─────────────────────────────────────────────────────────────────────────────\n * WHAT THIS REPLACES, AND WHY\n *\n * Two things. The page that stood here was three paragraphs of generic\n * positioning and nothing else — the client was right that it was too thin.\n *\n * The live WordPress page is thin in a different way. Its own opening is\n * sound, but below it sits an H2 called \"Consultative Selling\": six bullets\n * of sales-methodology prose written about \"reps\", \"sellers\" and \"buyers\" in\n * the abstract, with statistics cited to LinkedIn and Outreach.io and a\n * closing attribution to an outside author. Not one line of it is about this\n * company, and it is deliberately NOT carried over. The instinct behind it is\n * though — that section was reaching for \"we work the problem rather than\n * push the product\", and that idea is now made with evidence instead of\n * assertion, which is the whole point of this rewrite.\n *\n * The client's own opening IS carried over, in substance: five decades, an\n * industrial manufacturers' representative, the southeastern United States,\n * the named offerings, the claim that the expertise adds no cost to the supply\n * chain, and the train-the-channel model whereby distributors — not us — sell\n * the product on to the user. Each of those is somewhere on this page, said\n * the way a person would say it.\n *\n * WHERE THE SPECIFICS COME FROM\n *\n * Nothing on this page is invented. Every tenure, trade background, town and\n * credential below is in the bios in src/data/team.ts, which are the client's\n * own words. The pull quote is John Pittman's, verbatim from his bio, and it\n * is the best sentence anyone at this company has written about what they do.\n *\n * KJ and Dave are missing from the list of start years for one reason: their\n * bios do not give one. That is an omission in the source, not an oversight\n * here, and the moment either bio gains a date it belongs in that sentence.\n *\n * DO NOT TIGHTEN THE INVENTORY SENTENCE BACK TO \"WE HOLD NO INVENTORY\"\n *\n * An earlier draft said exactly that, as the neat way of saying \"we are not a\n * distributor\". The client corrected it: Pittman does keep some parts on the\n * shelf as a convenience to users. The clause reads as a hedge and an editor\n * will be tempted to cut it — it is not a hedge, it is the true version, and\n * the point it serves (a representative is not the people who stock and sell\n * to you) survives without the overstatement.\n *\n * The three product examples are drawn from lines actually on the line card,\n * so they are not generic industrial set dressing: the bandsaw is Amada, the\n * coolant Hangsterfer's, the threading insert Vargus.\n *\n * The figures are DERIVED, not typed, so they cannot drift from the data:\n * the manufacturer count from src/config/images.ts, the state count from the\n * county-to-territory map in src/data/territory-counties.json.\n *\n * TWO THINGS WORTH CONFIRMING WITH THE CLIENT\n *\n *  1. \"50 years\" is the client's own claim — the live about page says five\n *     decades and the live footer says \"50 years of relationships\". No\n *     founding year is published anywhere on their site, so none is stated\n *     here. If they give us one, use it: a year is worth more than a round\n *     number, and it stops the claim ageing.\n *\n *  2. The thirty-days'-notice line is the industry norm for representation\n *     agreements, not a statement about Pittman's particular contracts. It is\n *     phrased as the norm for that reason. Worth a nod from the client even\n *     so, because it is unusually candid for an about page — and that candour\n *     is exactly why it earns the tenure point that follows it.\n *\n * NO PHOTOGRAPHY\n *\n * src/assets/images/about/ is empty and config/images.ts exports aboutImage as\n * undefined, which is why the old page rendered as one narrow column of text —\n * its image half was never there. Rather than drop in the homepage hero or a\n * stock machine shop, the layout is typographic, and the only faces on it are\n * the eight real portraits. If the client sends a photograph of the office or\n * a manager in a plant, the lead section is the place for it.\n * ─────────────────────────────────────────────────────────────────────────────\n */\n\n/** 16, Xactform included. Derived so the page cannot outlive the line card. */\nconst manufacturerCount = manufacturers.length;\n\n/**\n * The states the footprint touches, taken from the first two digits of each\n * county FIPS code: AL, FL, GA, MS, NC, SC, TN and VA. Counted rather than\n * listed because the county map is the authority on the territory, and a\n * hand-typed list is one more thing to forget when a territory moves.\n */\nconst stateCount = new Set(\n  Object.keys(countyMap.counties).map((fips) => fips.padStart(5, '0').slice(0, 2)),\n).size;\n\n/** Real faces, not stock. Everyone with a page has a portrait today. */\nconst portraits = membersWithPages().filter((person) => person.portrait);\n\nconst intro = {\n  topper: 'Who we are',\n  heading: 'Fifty years of standing behind other people\\u2019s products',\n  paragraphs: [\n    `${brand.name} has been an industrial manufacturers\\u2019 representative in the southeastern United States for five decades. The ${manufacturerCount} manufacturers we represent trust us to be their presence here \\u2014 to carry their name into the plants and distributor branches we have been calling on for years, and to answer for their products when something is not right.`,\n    'If you have not dealt with a rep agency before: we are not a distributor, though we do keep some parts on the shelf where it saves a customer waiting on them. We are the manufacturer\\u2019s sales and application people in this part of the country, and they are the ones who pay us \\u2014 so our time costs you nothing, whether you end up buying anything or not. What we actually deal in is knowing which product belongs in your application, and who can get it to you.',\n    'The work itself is unglamorous and almost entirely local. A bandsaw that has stopped cutting straight. A coolant going off in the sump. A threading insert that would last twice as long in the material you are really running. A distributor\\u2019s counter staff who need to know what it is they are selling. Fifty years of that is how a line card turns into a reputation.',\n  ],\n};\n\n/**\n * John's own words, from his bio. Left exactly as he wrote them — it is the\n * company's own best articulation of itself, and an outsider rewriting it\n * would only make it smoother and worse.\n */\nconst quote = {\n  text:\n    'Knowing the culture of the buyer and the culture of the seller is key in ' +\n    'relationships, and relationships are our strength.',\n  name: 'John Pittman',\n  role: 'President',\n  href: '/about/our-team/john-pittman',\n};\n\nconst figures = [\n  { value: '50', label: 'years representing industrial manufacturers in the Southeast' },\n  { value: String(manufacturerCount), label: 'manufacturers represented \\u2014 cutting tools, machinery, metrology' },\n  { value: String(stateCount), label: 'states covered on the ground, Virginia to the Gulf Coast' },\n];\n\nconst role = {\n  topper: 'What a representative is for',\n  heading: 'The part that cannot be done from a catalogue',\n  cards: [\n    {\n      title: 'We answer for the line',\n      body: 'When a product does not do what it was specified to do, we are the ones who come and look at it. A manufacturer four states away cannot, and a website certainly cannot. That is the whole reason independent representatives still exist.',\n    },\n    {\n      title: 'Our time costs the channel nothing',\n      body: 'The manufacturers pay us \\u2014 never the distributor, never the plant. Application help, a training session, a second opinion on a quote: all of it is free to ask for, and we would far rather be asked early than called in to unpick a specification after the order has shipped.',\n    },\n    {\n      title: 'We train the people who sell it',\n      body: 'Nearly everything we represent reaches the user through a distributor, so a good part of our week goes on making sure the people at that counter and in those trucks know the product as well as we do. A line that is properly understood gets specified correctly, and stays sold.',\n    },\n  ],\n};\n\nconst peopleSection = {\n  topper: 'The people',\n  heading: 'The same faces, year after year',\n  paragraphs: [\n    'There are eight of us. John Pittman joined after graduating from Mississippi State and has been here three decades. Liz came in 2007, Jeremy in 2012, Anna in 2014, Amanda in 2015, Tom in 2018. Representation agreements in this trade are usually terminable at thirty days\\u2019 notice, and agencies come and go on the strength of that \\u2014 so people staying this long is the most honest thing we can tell you about what we are like to work with.',\n    'Our territory managers came out of the trades before they came into sales. Tom holds a machinist\\u2019s degree and spent years in tool repair. Dave\\u2019s background is machining and welding. Jeremy is factory-trained on bandsaws and still does the service and the preventative maintenance himself, which is not something every agency can offer. He also holds the CPMR certification \\u2014 a three-year programme \\u2014 and sits in the Industrial Supply Association\\u2019s Emerging Leaders group.',\n    'And they live where they work: Trussville, Raleigh, Sandy Springs, Bartow. The person who covers your plant is the person who can be standing in it tomorrow.',\n  ],\n};",
+      "frontmatter": "import { Image } from 'astro:assets';\nimport BaseLayout from '../../layouts/BaseLayout.astro';\nimport Header from '../../components/Header.astro';\nimport Footer from '../../components/Footer.astro';\nimport Banner from '../../components/Banner.astro';\nimport CTA from '../../components/CTA.astro';\nimport Figures from '../../components/Figures.astro';\nimport { brand } from '../../config/brand';\nimport { membersWithPages } from '../../data/team';\nimport { manufacturerCount, stateCount } from '../../data/footprint';\n\n/**\n * ─────────────────────────────────────────────────────────────────────────────\n * ABOUT PITTMAN INDUSTRIAL MARKETING\n * ─────────────────────────────────────────────────────────────────────────────\n * WHAT THIS REPLACES, AND WHY\n *\n * Two things. The page that stood here was three paragraphs of generic\n * positioning and nothing else — the client was right that it was too thin.\n *\n * The live WordPress page is thin in a different way. Its own opening is\n * sound, but below it sits an H2 called \"Consultative Selling\": six bullets\n * of sales-methodology prose written about \"reps\", \"sellers\" and \"buyers\" in\n * the abstract, with statistics cited to LinkedIn and Outreach.io and a\n * closing attribution to an outside author. Not one line of it is about this\n * company, and it is deliberately NOT carried over. The instinct behind it is\n * though — that section was reaching for \"we work the problem rather than\n * push the product\", and that idea is now made with evidence instead of\n * assertion, which is the whole point of this rewrite.\n *\n * The client's own opening IS carried over, in substance: five decades, an\n * industrial manufacturers' representative, the southeastern United States,\n * the named offerings, the claim that the expertise adds no cost to the supply\n * chain, and the train-the-channel model whereby distributors — not us — sell\n * the product on to the user. Each of those is somewhere on this page, said\n * the way a person would say it.\n *\n * WHERE THE SPECIFICS COME FROM\n *\n * Nothing on this page is invented. Every tenure, trade background, town and\n * credential below is in the bios in src/data/team.ts, which are the client's\n * own words. The pull quote is John Pittman's, verbatim from his bio, and it\n * is the best sentence anyone at this company has written about what they do.\n *\n * KJ and Dave are missing from the list of start years for one reason: their\n * bios do not give one. That is an omission in the source, not an oversight\n * here, and the moment either bio gains a date it belongs in that sentence.\n *\n * DO NOT TIGHTEN THE INVENTORY SENTENCE BACK TO \"WE HOLD NO INVENTORY\"\n *\n * An earlier draft said exactly that, as the neat way of saying \"we are not a\n * distributor\". The client corrected it: Pittman does keep some parts on the\n * shelf as a convenience to users. The clause reads as a hedge and an editor\n * will be tempted to cut it — it is not a hedge, it is the true version, and\n * the point it serves (a representative is not the people who stock and sell\n * to you) survives without the overstatement.\n *\n * The three product examples are drawn from lines actually on the line card,\n * so they are not generic industrial set dressing: the bandsaw is Amada, the\n * coolant Hangsterfer's, the threading insert Vargus.\n *\n * The figures band is the shared Figures component, which the homepage also\n * uses — the same three facts, said the same way, in both places. Two of the\n * three are DERIVED rather than typed, in src/data/footprint.ts, so they\n * cannot drift: the manufacturer count off the line card, the state count off\n * the county-to-territory map. Edit the numbers there, not here.\n *\n * TWO THINGS WORTH CONFIRMING WITH THE CLIENT\n *\n *  1. \"50 years\" is the client's own claim — the live about page says five\n *     decades and the live footer says \"50 years of relationships\". No\n *     founding year is published anywhere on their site, so none is stated\n *     here. If they give us one, use it: a year is worth more than a round\n *     number, and it stops the claim ageing.\n *\n *  2. The thirty-days'-notice line is the industry norm for representation\n *     agreements, not a statement about Pittman's particular contracts. It is\n *     phrased as the norm for that reason. Worth a nod from the client even\n *     so, because it is unusually candid for an about page — and that candour\n *     is exactly why it earns the tenure point that follows it.\n *\n * NO PHOTOGRAPHY\n *\n * src/assets/images/about/ is empty and config/images.ts exports aboutImage as\n * undefined, which is why the old page rendered as one narrow column of text —\n * its image half was never there. Rather than drop in the homepage hero or a\n * stock machine shop, the layout is typographic, and the only faces on it are\n * the eight real portraits. If the client sends a photograph of the office or\n * a manager in a plant, the lead section is the place for it.\n * ─────────────────────────────────────────────────────────────────────────────\n */\n\n/** Real faces, not stock. Everyone with a page has a portrait today. */\nconst portraits = membersWithPages().filter((person) => person.portrait);\n\nconst intro = {\n  topper: 'Who we are',\n  heading: 'Fifty years of standing behind other people\\u2019s products',\n  paragraphs: [\n    `${brand.name} has been an industrial manufacturers\\u2019 representative in the southeastern United States for five decades. The ${manufacturerCount} manufacturers we represent trust us to be their presence here \\u2014 to carry their name into the plants and distributor branches we have been calling on for years, and to answer for their products when something is not right.`,\n    'If you have not dealt with a rep agency before: we are not a distributor, though we do keep some parts on the shelf where it saves a customer waiting on them. We are the manufacturer\\u2019s sales and application people in this part of the country, and they are the ones who pay us \\u2014 so our time costs you nothing, whether you end up buying anything or not. What we actually deal in is knowing which product belongs in your application, and who can get it to you.',\n    'The work itself is unglamorous and almost entirely local. A bandsaw that has stopped cutting straight. A coolant going off in the sump. A threading insert that would last twice as long in the material you are really running. A distributor\\u2019s counter staff who need to know what it is they are selling. Fifty years of that is how a line card turns into a reputation.',\n  ],\n};\n\n/**\n * John's own words, from his bio. Left exactly as he wrote them — it is the\n * company's own best articulation of itself, and an outsider rewriting it\n * would only make it smoother and worse.\n */\nconst quote = {\n  text:\n    'Knowing the culture of the buyer and the culture of the seller is key in ' +\n    'relationships, and relationships are our strength.',\n  name: 'John Pittman',\n  role: 'President',\n  href: '/about/our-team/john-pittman',\n};\n\nconst role = {\n  topper: 'What a representative is for',\n  heading: 'The part that cannot be done from a catalog',\n  cards: [\n    {\n      title: 'We answer for the line',\n      body: 'When a product does not do what it was specified to do, we are the ones who come and look at it. A manufacturer four states away cannot, and a website certainly cannot. That is the whole reason independent representatives still exist.',\n    },\n    {\n      title: 'Our time costs the channel nothing',\n      body: 'The manufacturers pay us \\u2014 never the distributor, never the plant. Application help, a training session, a second opinion on a quote: all of it is free to ask for, and we would far rather be asked early than called in to unpick a specification after the order has shipped.',\n    },\n    {\n      title: 'We train the people who sell it',\n      body: 'Nearly everything we represent reaches the user through a distributor, so a good part of our week goes on making sure the people at that counter and in those trucks know the product as well as we do. A line that is properly understood gets specified correctly, and stays sold.',\n    },\n  ],\n};\n\nconst peopleSection = {\n  topper: 'The people',\n  heading: 'The same faces, year after year',\n  paragraphs: [\n    'There are eight of us. John Pittman joined after graduating from Mississippi State and has been here three decades. Liz came in 2007, Jeremy in 2012, Anna in 2014, Amanda in 2015, Tom in 2018. Representation agreements in this trade are usually terminable at thirty days\\u2019 notice, and agencies come and go on the strength of that \\u2014 so people staying this long is the most honest thing we can tell you about what we are like to work with.',\n    'Our territory managers came out of the trades before they came into sales. Tom holds a machinist\\u2019s degree and spent years in tool repair. Dave\\u2019s background is machining and welding. Jeremy is factory-trained on bandsaws and still does the service and the preventative maintenance himself, which is not something every agency can offer. He also holds the CPMR certification \\u2014 a three-year program \\u2014 and sits in the Industrial Supply Association\\u2019s Emerging Leaders group.',\n    'And they live where they work: Trussville, Raleigh, Sandy Springs, Bartow. The person who covers your plant is the person who can be standing in it tomorrow.',\n  ],\n};",
       "file": "own"
     },
     "blog/index": {
@@ -2346,7 +2309,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<Hero topper=\"mid to southern Atlantic and Gulf Coast\" ctaLabel=\"Contact Us Now »\" />"
+              "html": "<!--\n    The second button was \"Our Services\", a page the top nav already offers.\n    It now goes to the territory map, which turns a visitor into a named\n    person in their own state in two clicks — the one thing on this site a\n    national competitor cannot match, and worth more than a duplicate nav link.\n  -->"
             },
             {
               "id": "r-code-q",
@@ -2355,7 +2318,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<Audiences />"
+              "html": "<Hero\n    topper=\"mid to southern Atlantic and Gulf Coast\"\n    description={heroDescription}\n    ctaLabel=\"Contact Us Now »\"\n    secondaryLabel=\"Find your territory manager\"\n    secondaryHref=\"/about/our-team\"\n  />"
             },
             {
               "id": "r-code-r",
@@ -2364,7 +2327,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<Services />"
+              "html": "<Figures />"
             },
             {
               "id": "r-code-s",
@@ -2373,7 +2336,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<About />"
+              "html": "<Audiences />"
             },
             {
               "id": "r-code-t",
@@ -2382,7 +2345,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<Reviews />"
+              "html": "<Services />"
             },
             {
               "id": "r-code-u",
@@ -2391,7 +2354,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<Gallery />"
+              "html": "<About />"
             },
             {
               "id": "r-code-v",
@@ -2400,10 +2363,37 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<CTA buttonText=\"Contact Us Now »\" />"
+              "html": "<ManufacturerLogos />"
             },
             {
               "id": "r-code-w",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<Reviews />"
+            },
+            {
+              "id": "r-code-ym",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<Gallery />"
+            },
+            {
+              "id": "r-code-yn",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<CTA buttonText=\"Contact Us Now »\" />"
+            },
+            {
+              "id": "r-code-yo",
               "tag": "astro-code",
               "attrs": {
                 "builder-data-element": "code"
@@ -2421,7 +2411,7 @@
           "rules": []
         }
       ],
-      "frontmatter": "import BaseLayout from '../layouts/BaseLayout.astro';\nimport Header from '../components/Header.astro';\nimport Footer from '../components/Footer.astro';\nimport Hero from '../components/Hero.astro';\nimport Audiences from '../components/Audiences.astro';\nimport Services from '../components/Services.astro';\nimport About from '../components/About.astro';\nimport Reviews from '../components/Reviews.astro';\nimport Gallery from '../components/Gallery.astro';\nimport CTA from '../components/CTA.astro';\nimport { brand } from '../config/brand';\nimport { client } from '../data/client';",
+      "frontmatter": "import BaseLayout from '../layouts/BaseLayout.astro';\nimport Header from '../components/Header.astro';\nimport Footer from '../components/Footer.astro';\nimport Hero from '../components/Hero.astro';\nimport Figures from '../components/Figures.astro';\nimport Audiences from '../components/Audiences.astro';\nimport Services from '../components/Services.astro';\nimport About from '../components/About.astro';\nimport ManufacturerLogos from '../components/ManufacturerLogos.astro';\nimport Reviews from '../components/Reviews.astro';\nimport Gallery from '../components/Gallery.astro';\nimport CTA from '../components/CTA.astro';\nimport { brand } from '../config/brand';\nimport { client } from '../data/client';\nimport { stateCount } from '../data/footprint';\n\n/**\n * ─────────────────────────────────────────────────────────────────────────────\n * HOMEPAGE\n * ─────────────────────────────────────────────────────────────────────────────\n * THE HERO SUBHEAD IS NOT brand.description, ON PURPOSE\n *\n * Hero falls back to brand.description, and that string — \"Providing supply\n * chain intelligence, channel support, training, and product application that\n * lowers user CPU's\" — was the first sentence a stranger read on this site.\n * Four abstract nouns and an acronym that is never expanded: a plant engineer\n * does not know CPU means cost per unit, and in an industrial context it reads\n * as a processor. It describes a service menu rather than saying what the\n * company is.\n *\n * It is overridden here rather than edited in brand.ts because that same\n * string is the homepage's <meta name=\"description\"> and the description in\n * the JSON-LD below. Those are search-facing and keyword-shaped, and changing\n * them is a separate decision for the client to make. (Worth raising with them\n * either way: \"CPU's\" is a possessive apostrophe doing a plural's job. It is\n * their own wording, so it has not been quietly corrected anywhere.)\n *\n * WHAT GOES ON THE PAGE, AND WHY IT IS IN THIS ORDER\n *\n * Reviews and Gallery both render nothing — no attributable quotes exist and\n * the gallery folder is empty — so the page used to run from the About section\n * straight into the call to action with no evidence on it of any kind. Figures\n * and ManufacturerLogos fill that: numbers near the top where they buy\n * attention, the line card near the bottom where it closes the argument.\n *\n * Reviews and Gallery stay in place below. They cost nothing while empty and\n * they are where real quotes or photographs belong the day they arrive.\n *\n * The bands alternate on purpose: hero (white), figures (dark), audiences\n * (white), services (surface), about (white), logos (surface), CTA (primary),\n * footer (dark). Inserting a section without checking its background against\n * its neighbours is how a page ends up with two dark bands touching.\n * ─────────────────────────────────────────────────────────────────────────────\n */\n\nconst heroDescription =\n  'We are the people the manufacturers send when a product has to work in ' +\n  `your plant. Fifty years of it, across ${stateCount} states, with a ` +\n  'territory manager for yours.';",
       "file": "own"
     },
     "manufacturers": {
@@ -2578,10 +2568,19 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<CTA />"
+              "html": "<!--\n    Two readers land here: a manufacturer weighing up representation in this\n    territory, and someone who came for one of the logos above. The general\n    CTA spoke to neither, so this takes both in a sentence each.\n\n    WORTH A NOD FROM THE CLIENT: the first sentence assumes they are open to\n    new lines. That is normal for a rep agency and the page is literally a\n    list of principals, but it is a business-development claim and nobody has\n    confirmed it. Drop that sentence if they would rather not solicit.\n  -->"
             },
             {
               "id": "r-code-1s",
+              "tag": "astro-code",
+              "attrs": {
+                "builder-data-element": "code"
+              },
+              "children": [],
+              "html": "<CTA\n    title=\"Thinking about representation in the Southeast?\"\n    description=\"Tell us about the line and the territory you need covered. And if you came here for one of the manufacturers above, say which — we will point you to the distributor who stocks it.\"\n    buttonText=\"Start a conversation »\"\n  />"
+            },
+            {
+              "id": "r-code-11e",
               "tag": "astro-code",
               "attrs": {
                 "builder-data-element": "code"
@@ -2734,7 +2733,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<CTA />"
+              "html": "<CTA\n    title=\"Cannot see what you are looking for?\"\n    description=\"These are categories, not a full catalog. Tell us the part, the machine or the problem, and we will tell you whether we carry something for it and who near you stocks it.\"\n    buttonText=\"Ask about a product »\"\n  />"
             },
             {
               "id": "r-code-mw",
@@ -2873,7 +2872,7 @@
                 "builder-data-element": "code"
               },
               "children": [],
-              "html": "<CTA />"
+              "html": "<CTA\n    title=\"Not sure which of those you need?\"\n    description=\"Describe the application — what you are running, in what material, and where it is going wrong. That is usually enough for us to tell you what would help, and it costs you nothing to ask.\"\n    buttonText=\"Describe your application »\"\n  />"
             },
             {
               "id": "r-code-1k",
@@ -2901,15 +2900,15 @@
   "emitted": {
     "src/components/Hero.astro": "8fdaac9b8ca13b9a+",
     "src/layouts/BaseLayout.astro": "d521e338c3cf8aa6+",
-    "src/pages/about/our-team/index.astro": "1cb7151e97046341+",
-    "src/pages/about/pittman-industrial-marketing.astro": "3ad0e0a0da9547f0+",
+    "src/pages/about/our-team/index.astro": "9fc1958c893cf68e+",
+    "src/pages/about/pittman-industrial-marketing.astro": "f588eb043f070104+",
     "src/pages/blog/index.astro": "d027caf3bfd4debd+",
     "src/pages/contact/index.astro": "99824f12e03b8f3e+",
     "src/pages/contact/success.astro": "32f9259b7e311836+",
-    "src/pages/index.astro": "7b14583c8e69b3ea+",
-    "src/pages/manufacturers.astro": "f3bdfbfd43759ac5+",
-    "src/pages/products.astro": "a09ab15b4f568d6b+",
-    "src/pages/services.astro": "656ba2d5b0eeaeac+",
+    "src/pages/index.astro": "cd37713424f92d0d+",
+    "src/pages/manufacturers.astro": "b3f74d9d1e2f893e+",
+    "src/pages/products.astro": "0824374c1f450bce+",
+    "src/pages/services.astro": "8c5b217cdcda9bb7+",
     "src/styles/generated/framework.css": "86745f12f181d3e9"
   }
 }

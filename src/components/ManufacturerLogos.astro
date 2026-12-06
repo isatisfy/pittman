@@ -1,0 +1,110 @@
+---
+/**
+ * ManufacturerLogos
+ *
+ * The logos of the lines we carry, on the homepage, in the slot where the
+ * template put customer testimonials.
+ *
+ * WHY THIS AND NOT TESTIMONIALS
+ * Reviews.astro renders nothing and Gallery.astro renders nothing — one has no
+ * quotes to show and the other no photographs — so the homepage ran from the
+ * About section into the call to action with no evidence on it of any kind.
+ * This is a B2B representative with very few public reviews to draw on, and
+ * chasing some would be the wrong answer anyway: for a rep agency the line
+ * card IS the social proof. Sixteen manufacturers, each of whom could appoint
+ * somebody else, choosing this agency says more than a star rating would.
+ *
+ * STATIC, NOT A MARQUEE
+ * AssociationLogos already scrolls further up the same page, inside Audiences.
+ * Two moving logo strips on one page is noise, and a second one would mean a
+ * second pause control to satisfy WCAG 2.2.2. This one simply sits there.
+ *
+ * ALT TEXT, UNLIKE /manufacturers
+ * On the Manufacturers page each logo is captioned with its name underneath,
+ * so the images are decorative and carry alt="". Here there are no captions,
+ * so each logo's alt IS the name — otherwise a screen reader gets an unlabelled
+ * row of nothing. Same images, opposite treatment, for the same reason.
+ */
+
+import { Image } from 'astro:assets';
+import { manufacturers } from '../config/images';
+import { manufacturerCount } from '../data/footprint';
+
+interface Props {
+  topper?: string;
+  heading?: string;
+  lead?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const {
+  topper = 'Who we represent',
+  heading = 'The lines we carry',
+  lead = `${manufacturerCount} manufacturers across cutting tools, machinery, machine tool accessories, precision measuring, fluids and marking — and one territory team carrying all of them into the same plants.`,
+  ctaLabel = 'See the manufacturers',
+  ctaHref = '/manufacturers',
+} = Astro.props;
+---
+
+{manufacturers.length > 0 && (
+  <section class="border-t border-border bg-surface py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-topper font-bold uppercase tracking-widest text-accent-ink">
+          {topper}
+        </span>
+        <h2 class="mt-3 font-heading text-h2 font-bold uppercase text-text">{heading}</h2>
+        <p class="mt-4 leading-relaxed text-text-muted">{lead}</p>
+      </div>
+
+      <ul
+        class="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-7 sm:gap-x-10 sm:gap-y-9"
+        role="list"
+      >
+        {manufacturers.map(({ name, src }) => (
+          /*
+            180 x 64 is not a guess: every logo in src/assets/images/manufacturers
+            was trimmed and fitted to exactly that display box, stored at 2x (see
+            the note in config/images.ts). Size the tile to anything narrower and
+            most of them overflow it — 14 of the 15 render at a full 180 wide.
+            The smaller tile below sm is handled by max-w-full on the image,
+            which scales the whole logo down rather than clipping it.
+          */
+          <li class="flex h-14 w-[140px] items-center justify-center sm:h-16 sm:w-[180px]">
+            {src ? (
+              <Image
+                src={src}
+                alt={name}
+                width={src.width / 2}
+                height={src.height / 2}
+                densities={[1, 2]}
+                loading="lazy"
+                decoding="async"
+                class="max-h-full max-w-full object-contain"
+              />
+            ) : (
+              /* No logo exists for this one anywhere, so the name is the mark.
+                 It is real text, so it needs no alt and reads out correctly. */
+              <span class="font-heading text-lg font-bold uppercase tracking-wide text-text">
+                {name}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-12 text-center">
+        <a
+          href={ctaHref}
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-md border-2 border-primary px-6 py-3 text-base font-bold text-primary transition-colors hover:bg-primary hover:text-primary-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {ctaLabel}
+          <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+)}

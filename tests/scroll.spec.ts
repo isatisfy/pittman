@@ -49,13 +49,52 @@ async function scrollToBottom(page: Page) {
 }
 
 /**
+ * Wait until scrolling has actually stopped, rather than for a fixed number of
+ * milliseconds.
+ *
+ * global.css sets html { scroll-behavior: smooth }, so a restored scroll
+ * position is ANIMATED to, not jumped to. How long that animation takes is a
+ * function of the distance, which is a function of how long the page is — so a
+ * fixed wait is a bet on page length. That bet came due when the homepage grew
+ * past 5000px: the restore was landing correctly at 4313, but a flat 900ms
+ * sampled it mid-flight at ~4150 and the test failed perhaps one run in three,
+ * only under parallel load. The page was never wrong; the stopwatch was.
+ *
+ * Polls for two consecutive equal readings, so it returns as soon as the
+ * animation settles however long the page becomes.
+ *
+ * The grace period is not padding. A restore does not begin the instant the
+ * navigation resolves, so sampling immediately can read 0 twice before the
+ * animation starts and call that settled — which would make this helper
+ * report "we are at the top" for a page that is about to scroll somewhere
+ * else, and quietly turn the back-button test into one that always passes.
+ * 300ms is comfortably more than the gap measured before the scroll begins.
+ */
+async function waitForScrollToSettle(page: Page, timeout = 5000) {
+  const GRACE = 300;
+  const INTERVAL = 100;
+
+  await page.waitForTimeout(GRACE);
+
+  const startedAt = Date.now();
+  let previous = -1;
+
+  while (Date.now() - startedAt < timeout) {
+    const y = await page.evaluate(() => Math.round(window.scrollY));
+    if (y === previous) return y;
+    previous = y;
+    await page.waitForTimeout(INTERVAL);
+  }
+
+  return previous;
+}
+
+/**
  * Landed at the top, and the page was actually long enough for "the top" to
  * mean something. Without that second check a short page would pass for free.
  */
 async function expectAtTop(page: Page, expectedPath: string) {
-  // Generous: the smooth scroll took ~40 frames to reach the bottom, so a
-  // settled reading needs more than a frame or two.
-  await page.waitForTimeout(900);
+  await waitForScrollToSettle(page);
   const m = await metrics(page);
   expect(m.path, 'navigated to the right page').toBe(expectedPath);
   expect(m.max, `${expectedPath} should be scrollable, or this proves nothing`).toBeGreaterThan(100);
@@ -121,7 +160,7 @@ test.describe('Scroll position after navigation', () => {
     await expectAtTop(page, '/services');
 
     await page.goBack();
-    await page.waitForTimeout(900);
+    await waitForScrollToSettle(page);
     const back = await metrics(page);
     expect(back.path).toBe('/');
     expect(back.y, 'should be near where we left the homepage').toBeGreaterThan(away.y - 100);

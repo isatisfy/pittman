@@ -3,14 +3,61 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Hero from '../components/Hero.astro';
+import Figures from '../components/Figures.astro';
 import Audiences from '../components/Audiences.astro';
 import Services from '../components/Services.astro';
 import About from '../components/About.astro';
+import ManufacturerLogos from '../components/ManufacturerLogos.astro';
 import Reviews from '../components/Reviews.astro';
 import Gallery from '../components/Gallery.astro';
 import CTA from '../components/CTA.astro';
 import { brand } from '../config/brand';
 import { client } from '../data/client';
+import { stateCount } from '../data/footprint';
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ * HOMEPAGE
+ * ─────────────────────────────────────────────────────────────────────────────
+ * THE HERO SUBHEAD IS NOT brand.description, ON PURPOSE
+ *
+ * Hero falls back to brand.description, and that string — "Providing supply
+ * chain intelligence, channel support, training, and product application that
+ * lowers user CPU's" — was the first sentence a stranger read on this site.
+ * Four abstract nouns and an acronym that is never expanded: a plant engineer
+ * does not know CPU means cost per unit, and in an industrial context it reads
+ * as a processor. It describes a service menu rather than saying what the
+ * company is.
+ *
+ * It is overridden here rather than edited in brand.ts because that same
+ * string is the homepage's <meta name="description"> and the description in
+ * the JSON-LD below. Those are search-facing and keyword-shaped, and changing
+ * them is a separate decision for the client to make. (Worth raising with them
+ * either way: "CPU's" is a possessive apostrophe doing a plural's job. It is
+ * their own wording, so it has not been quietly corrected anywhere.)
+ *
+ * WHAT GOES ON THE PAGE, AND WHY IT IS IN THIS ORDER
+ *
+ * Reviews and Gallery both render nothing — no attributable quotes exist and
+ * the gallery folder is empty — so the page used to run from the About section
+ * straight into the call to action with no evidence on it of any kind. Figures
+ * and ManufacturerLogos fill that: numbers near the top where they buy
+ * attention, the line card near the bottom where it closes the argument.
+ *
+ * Reviews and Gallery stay in place below. They cost nothing while empty and
+ * they are where real quotes or photographs belong the day they arrive.
+ *
+ * The bands alternate on purpose: hero (white), figures (dark), audiences
+ * (white), services (surface), about (white), logos (surface), CTA (primary),
+ * footer (dark). Inserting a section without checking its background against
+ * its neighbours is how a page ends up with two dark bands touching.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+const heroDescription =
+  'We are the people the manufacturers send when a product has to work in ' +
+  `your plant. Fifty years of it, across ${stateCount} states, with a ` +
+  'territory manager for yours.';
 ---
 
 <BaseLayout
@@ -38,10 +85,24 @@ import { client } from '../data/client';
 >
   <Header slot="header" />
 
-  <Hero topper="mid to southern Atlantic and Gulf Coast" ctaLabel="Contact Us Now »" />
+  <!--
+    The second button was "Our Services", a page the top nav already offers.
+    It now goes to the territory map, which turns a visitor into a named
+    person in their own state in two clicks — the one thing on this site a
+    national competitor cannot match, and worth more than a duplicate nav link.
+  -->
+  <Hero
+    topper="mid to southern Atlantic and Gulf Coast"
+    description={heroDescription}
+    ctaLabel="Contact Us Now »"
+    secondaryLabel="Find your territory manager"
+    secondaryHref="/about/our-team"
+  />
+  <Figures />
   <Audiences />
   <Services />
   <About />
+  <ManufacturerLogos />
   <Reviews />
   <Gallery />
   <CTA buttonText="Contact Us Now »" />

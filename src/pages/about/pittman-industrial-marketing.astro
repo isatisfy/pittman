@@ -5,10 +5,10 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Banner from '../../components/Banner.astro';
 import CTA from '../../components/CTA.astro';
+import Figures from '../../components/Figures.astro';
 import { brand } from '../../config/brand';
-import { manufacturers } from '../../config/images';
 import { membersWithPages } from '../../data/team';
-import countyMap from '../../data/territory-counties.json';
+import { manufacturerCount, stateCount } from '../../data/footprint';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -60,9 +60,11 @@ import countyMap from '../../data/territory-counties.json';
  * so they are not generic industrial set dressing: the bandsaw is Amada, the
  * coolant Hangsterfer's, the threading insert Vargus.
  *
- * The figures are DERIVED, not typed, so they cannot drift from the data:
- * the manufacturer count from src/config/images.ts, the state count from the
- * county-to-territory map in src/data/territory-counties.json.
+ * The figures band is the shared Figures component, which the homepage also
+ * uses — the same three facts, said the same way, in both places. Two of the
+ * three are DERIVED rather than typed, in src/data/footprint.ts, so they
+ * cannot drift: the manufacturer count off the line card, the state count off
+ * the county-to-territory map. Edit the numbers there, not here.
  *
  * TWO THINGS WORTH CONFIRMING WITH THE CLIENT
  *
@@ -88,19 +90,6 @@ import countyMap from '../../data/territory-counties.json';
  * a manager in a plant, the lead section is the place for it.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-
-/** 16, Xactform included. Derived so the page cannot outlive the line card. */
-const manufacturerCount = manufacturers.length;
-
-/**
- * The states the footprint touches, taken from the first two digits of each
- * county FIPS code: AL, FL, GA, MS, NC, SC, TN and VA. Counted rather than
- * listed because the county map is the authority on the territory, and a
- * hand-typed list is one more thing to forget when a territory moves.
- */
-const stateCount = new Set(
-  Object.keys(countyMap.counties).map((fips) => fips.padStart(5, '0').slice(0, 2)),
-).size;
 
 /** Real faces, not stock. Everyone with a page has a portrait today. */
 const portraits = membersWithPages().filter((person) => person.portrait);
@@ -129,15 +118,9 @@ const quote = {
   href: '/about/our-team/john-pittman',
 };
 
-const figures = [
-  { value: '50', label: 'years representing industrial manufacturers in the Southeast' },
-  { value: String(manufacturerCount), label: 'manufacturers represented \u2014 cutting tools, machinery, metrology' },
-  { value: String(stateCount), label: 'states covered on the ground, Virginia to the Gulf Coast' },
-];
-
 const role = {
   topper: 'What a representative is for',
-  heading: 'The part that cannot be done from a catalogue',
+  heading: 'The part that cannot be done from a catalog',
   cards: [
     {
       title: 'We answer for the line',
@@ -159,7 +142,7 @@ const peopleSection = {
   heading: 'The same faces, year after year',
   paragraphs: [
     'There are eight of us. John Pittman joined after graduating from Mississippi State and has been here three decades. Liz came in 2007, Jeremy in 2012, Anna in 2014, Amanda in 2015, Tom in 2018. Representation agreements in this trade are usually terminable at thirty days\u2019 notice, and agencies come and go on the strength of that \u2014 so people staying this long is the most honest thing we can tell you about what we are like to work with.',
-    'Our territory managers came out of the trades before they came into sales. Tom holds a machinist\u2019s degree and spent years in tool repair. Dave\u2019s background is machining and welding. Jeremy is factory-trained on bandsaws and still does the service and the preventative maintenance himself, which is not something every agency can offer. He also holds the CPMR certification \u2014 a three-year programme \u2014 and sits in the Industrial Supply Association\u2019s Emerging Leaders group.',
+    'Our territory managers came out of the trades before they came into sales. Tom holds a machinist\u2019s degree and spent years in tool repair. Dave\u2019s background is machining and welding. Jeremy is factory-trained on bandsaws and still does the service and the preventative maintenance himself, which is not something every agency can offer. He also holds the CPMR certification \u2014 a three-year program \u2014 and sits in the Industrial Supply Association\u2019s Emerging Leaders group.',
     'And they live where they work: Trussville, Raleigh, Sandy Springs, Bartow. The person who covers your plant is the person who can be standing in it tomorrow.',
   ],
 };
@@ -240,34 +223,7 @@ const peopleSection = {
     </figure>
   </section>
 
-  <!--
-    Figures. Three, and no more: a wall of statistics is the self-promotion
-    the client asked us to avoid. Each one is checkable against the site
-    itself, which is the only reason to print a number at all.
-  -->
-  <section class="bg-dark py-16 sm:py-20">
-    <div class="mx-auto max-w-site px-4 sm:px-6">
-      <dl class="grid grid-cols-1 gap-10 text-center sm:grid-cols-3 sm:gap-8">
-        {figures.map(({ value, label }) => (
-          /*
-            flex-col-reverse, so the DOM order is the semantic one — term then
-            description — while the eye still gets the numeral first. Writing
-            the number above the label in source order would have meant either
-            a <dd> before its <dt> or a duplicate sr-only label, and the
-            duplicate is what a screen reader would read twice.
-          */
-          <div class="flex flex-col-reverse">
-            <dt class="mx-auto mt-3 max-w-[22rem] text-sm leading-relaxed text-primary-fg/70">
-              {label}
-            </dt>
-            <dd class="font-heading text-display font-bold leading-none text-accent">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
+  <Figures />
 
   <!-- What a representative is for -->
   <section class="py-section">
@@ -348,7 +304,7 @@ const peopleSection = {
         </ul>
 
         <a
-          href="/about/our-team/"
+          href="/about/our-team"
           class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded-md bg-primary px-6 py-3 text-base font-bold text-primary-fg shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:self-auto"
         >
           Meet the team
@@ -360,7 +316,11 @@ const peopleSection = {
     </div>
   </section>
 
-  <CTA />
+  <CTA
+    title="Ask us before you specify it"
+    description="A second opinion on an application, a quote or a new line costs you nothing — the manufacturers pay us, not you. We would far rather be asked early than called in afterwards."
+    buttonText="Get in touch »"
+  />
 
   <Footer slot="footer" />
 </BaseLayout>

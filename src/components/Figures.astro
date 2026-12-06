@@ -1,0 +1,70 @@
+---
+/**
+ * Figures
+ *
+ * The three numbers the company is entitled to print about itself, on a dark
+ * band. Used on the homepage and on the About page, which is the point of it
+ * being a component: the same three facts said the same way in both places.
+ *
+ * THREE, AND NO MORE
+ * A wall of statistics is self-promotion, and this client asked for the
+ * opposite. Each figure here is checkable against the site itself — count the
+ * logos on /manufacturers, look at the territory map — which is the only good
+ * reason to print a number at all. Resist adding a fourth.
+ *
+ * Two of the three are derived in src/data/footprint.ts and cannot drift. The
+ * fifty is the client's own claim and is written out; see the note in that
+ * file for why it is not calculated.
+ */
+
+import { manufacturerCount, stateCount } from '../data/footprint';
+
+export interface Figure {
+  /** The numeral. Short — it is set at display size. */
+  value: string;
+  /** What it counts. Reads as the term in a definition list. */
+  label: string;
+}
+
+interface Props {
+  figures?: Figure[];
+}
+
+const {
+  figures = [
+    { value: '50', label: 'years representing industrial manufacturers in the Southeast' },
+    {
+      value: String(manufacturerCount),
+      label: 'manufacturers represented — cutting tools, machinery, metrology',
+    },
+    {
+      value: String(stateCount),
+      label: 'states covered on the ground, Virginia to the Gulf Coast',
+    },
+  ],
+} = Astro.props;
+---
+
+<section class="bg-dark py-16 sm:py-20">
+  <div class="mx-auto max-w-site px-4 sm:px-6">
+    <dl class="grid grid-cols-1 gap-10 text-center sm:grid-cols-3 sm:gap-8">
+      {figures.map(({ value, label }) => (
+        /*
+          flex-col-reverse, so the DOM order is the semantic one — term then
+          description — while the eye still gets the numeral first. Writing the
+          number above the label in source order would have meant either a <dd>
+          before its <dt> or a duplicate sr-only label, and the duplicate is
+          what a screen reader would read twice.
+        */
+        <div class="flex flex-col-reverse">
+          <dt class="mx-auto mt-3 max-w-[22rem] text-sm leading-relaxed text-primary-fg/70">
+            {label}
+          </dt>
+          <dd class="font-heading text-display font-bold leading-none text-accent">
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

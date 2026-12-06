@@ -8,9 +8,21 @@ interface Props {
   buttonHref?: string;
 }
 
+/**
+ * Every prop here has a sensible general default, and pages are expected to
+ * OVERRIDE them. For a long time nothing did, so a manufacturer weighing up
+ * representation and a plant engineer chasing a tool got the same closing
+ * pitch. Each page now passes copy aimed at whoever actually reads it.
+ *
+ * The second sentence of the default earns its place. The hesitation before
+ * contacting a representative is "am I about to be sold to, and what will it
+ * cost me" — and the honest answer removes it: the manufacturers pay us, so
+ * asking is free. That is friction removed rather than persuasion added,
+ * which is why it outperforms anything more enthusiastic that could go here.
+ */
 const {
   title = 'Let\'s talk about your application',
-  description = 'Tell us what you are specifying, sourcing or troubleshooting and we will point you to the right product and the right distributor.',
+  description = 'Tell us what you are specifying, sourcing or troubleshooting and we will point you to the right product and the right distributor. The manufacturers pay us, so asking costs you nothing.',
   buttonText = 'Contact Us Now »',
   buttonHref = '/contact',
 } = Astro.props;
