@@ -58,20 +58,38 @@ const {
         <p class="mt-4 leading-relaxed text-text-muted">{lead}</p>
       </div>
 
+      {/*
+        A GRID OF 2 THEN 4 — AND NEVER 3.
+
+        This was a centred flex-wrap, which let the number of columns fall out
+        of whatever width happened to be available. At desktop that came to
+        five per row, so the sixteenth logo sat alone on a row of its own:
+        Xactform, the one with no logo, orphaned under fifteen that have one.
+
+        Sixteen divides evenly by two and by four, and by nothing else useful
+        in this range. So the grid goes 2 -> 4 and deliberately skips 3: at
+        three columns the last row would hold one item again, which is the
+        exact problem being fixed. If the line card ever stops being a
+        multiple of four, expect a short last row and pick the breakpoints
+        again from whatever the new count divides by.
+
+        The tiles no longer carry a fixed width. The grid sets the column and
+        max-w-full on the image scales each logo down to fit it, so four
+        columns work from md up without anything overflowing or being clipped.
+      */}
       <ul
-        class="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-7 sm:gap-x-10 sm:gap-y-9"
+        class="mt-12 grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-4 sm:gap-x-10 sm:gap-y-9"
         role="list"
       >
         {manufacturers.map(({ name, src }) => (
           /*
-            180 x 64 is not a guess: every logo in src/assets/images/manufacturers
-            was trimmed and fitted to exactly that display box, stored at 2x (see
-            the note in config/images.ts). Size the tile to anything narrower and
-            most of them overflow it — 14 of the 15 render at a full 180 wide.
-            The smaller tile below sm is handled by max-w-full on the image,
-            which scales the whole logo down rather than clipping it.
+            Height is fixed, width is the column. Every logo in
+            src/assets/images/manufacturers was trimmed and fitted to a 180 x 64
+            display box and stored at 2x (see the note in config/images.ts), so
+            180 is the most any of them will ever draw — max-w-full scales the
+            whole logo down on narrower columns rather than clipping it.
           */
-          <li class="flex h-14 w-[140px] items-center justify-center sm:h-16 sm:w-[180px]">
+          <li class="flex h-14 items-center justify-center sm:h-16">
             {src ? (
               <Image
                 src={src}

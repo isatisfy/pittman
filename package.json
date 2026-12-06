@@ -33,6 +33,7 @@
     "derive:counties": "node scripts/derive-territory-counties.mjs",
     "frame:portraits": "node scripts/frame-portraits.mjs",
     "cut:portrait": "node scripts/cut-portrait-background.mjs",
+    "flatten:logos": "node scripts/flatten-logo-backgrounds.mjs",
     "check:vercel": "node scripts/check-vercel-json.mjs",
     "prebuild": "node scripts/check-vercel-json.mjs"
   },

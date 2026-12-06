@@ -110,6 +110,34 @@ const {
         One per page, and this is the one. Adding `priority` to a second image
         would simply divide the same bandwidth two ways and help neither.
       */}
+      {/*
+        One fixed 800px file used to go to every device. PageSpeed measured
+        the slot on a phone at 665 x 499 and called the file oversized, which
+        it was — but only just, so widths alone would have saved little: the
+        browser would still have picked 800 as the next size up. The saving is
+        widths AND quality together, 800 at q80 (52.7 KB) down to 720 at q72
+        (about 33 KB) on the phone that actually asked for it.
+
+        q72 rather than q80 because this is a photograph, where WebP spends
+        most of its last twenty points of quality on grain nobody sees. Line
+        art would be a different decision.
+
+        900 is the top width, and it is a limit of the source rather than a
+        taste call. The file is 1024 x 683, and this slot is 4:3, so the
+        widest true 4:3 crop the source can fill is 910. Ask for 960 and Astro
+        cannot make 960 x 720 out of 683 rows, so it quietly hands back the
+        native 960 x 683 instead — a different aspect ratio inside a srcset
+        where every other entry is 4:3. Harmless under object-cover, but it
+        means one entry crops differently from its siblings for no reason.
+
+        A retina desktop still gets more pixels at 900 than the 800 everybody
+        was getting before, and desktop already scores 100.
+
+        Spread, not written inline, because imageSrc may be a remote URL
+        string: PLACEHOLDER above is an Unsplash link, and widths/quality on a
+        remote image Astro has not been told it may transform fails the build.
+        Local image, responsive; remote fallback, left exactly as it was.
+      */}
       <Image
         src={imageSrc}
         alt={imageAlt}
@@ -117,6 +145,13 @@ const {
         height={600}
         priority
         class="size-full object-cover"
+        {...(typeof imageSrc === 'string'
+          ? {}
+          : {
+              widths: [400, 560, 720, 900],
+              sizes: '(min-width: 1024px) 588px, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)',
+              quality: 72,
+            })}
       />
     </div>
   </div>
