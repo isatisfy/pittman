@@ -172,9 +172,13 @@ export const buyingGroupLogos: BuyingGroupLogo[] = (
 // TO ADD OR REPLACE ONE: trim it, scale it to fit inside 360 x 128 (the 2x
 // box), drop it in src/assets/images/manufacturers/ and add a line below.
 //
-// `src` is optional. Xactform is represented but has no logo anywhere on the
-// client's site, so its entry carries a name only and the page renders it as
-// a wordmark tile rather than dropping a real partner from the list.
+// `src` is optional, and nothing below currently leaves it out. It exists
+// because one partner used to: Xactform had no logo anywhere on the client's
+// site, so its entry carried a name only and both pages rendered it as a
+// wordmark rather than dropping a real partner for want of an image. Xactform
+// has since been removed at the client's request, but the escape hatch stays
+// — the next line added without artwork should be listable the same way, and
+// an entry with no `src` would otherwise fail the build.
 export interface Manufacturer {
   name: string;
   src?: ImageMetadata;
@@ -209,6 +213,13 @@ export const manufacturers: Manufacturer[] = [
   { name: 'Rego-Fix',                     src: manufacturerLogo('rego-fix') },
   { name: 'Rocklin',                      src: manufacturerLogo('rocklin') },
   { name: 'Starrett',                     src: manufacturerLogo('starrett') },
-  { name: 'Vargus',                       src: manufacturerLogo('vargus') },
-  { name: 'Xactform' },
+  // Vargus and Xactform were both here, and both were removed in December
+  // 2026 at the client's request. Both were threading specialists, which is
+  // why nothing on the line card is threading any more — see the product
+  // examples on the About page, which were rewritten to match.
+  //
+  // vargus.png is still in src/assets/images/manufacturers/. Astro only
+  // bundles images it is asked for, so an unreferenced file costs the built
+  // site nothing, and leaving it there makes putting the line back a one-line
+  // change. Xactform never had artwork to leave behind.
 ];

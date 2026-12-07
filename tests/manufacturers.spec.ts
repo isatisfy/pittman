@@ -3,8 +3,8 @@ import { manufacturerLines } from '../src/data/manufacturer-lines';
 import { PRODUCT_CATEGORIES, categorySlug } from '../src/data/product-categories';
 
 /**
- * /manufacturers and the one thing it exists to do: say what each of the
- * sixteen partners makes, and point at the matching card on /products.
+ * /manufacturers and the one thing it exists to do: say what each partner
+ * makes, and point at the matching card on /products.
  *
  * WHAT THE BUILD ALREADY CATCHES, SO THESE TESTS DO NOT
  * A logo with no sentence throws in manufacturers.astro. A tag naming a
@@ -24,14 +24,31 @@ import { PRODUCT_CATEGORIES, categorySlug } from '../src/data/product-categories
  * guarantees the two lists agree, so reading either one is reading both.
  */
 
-/** The sixteen, keyed exactly as the logo list keys them. */
+/** The partners, keyed exactly as the logo list keys them. */
 const names = Object.keys(manufacturerLines);
 
 test.describe('Manufacturers page', () => {
-  test('every manufacturer says what it makes', async ({ page }) => {
+  test('every manufacturer says what it makes, and no more are listed', async ({ page }) => {
     await page.goto('/manufacturers');
 
-    expect(names.length).toBe(16);
+    /*
+      Counted, not asserted against a number. The line card is the client's to
+      change — Vargus and Xactform came off it in December 2026 — and a test
+      that has to be edited every time one does is a test people learn to
+      edit without reading.
+
+      What it is worth pinning is that the two lists agree. The build throws
+      on a logo with no sentence; this catches the other direction, a sentence
+      left behind for a manufacturer whose logo is gone, which would otherwise
+      sit in the data file unnoticed.
+    */
+    const rendered = await page
+      .locator('section ul[role="list"] > li')
+      .filter({ has: page.locator('h3') })
+      .count();
+    expect(rendered, 'the page and manufacturer-lines.ts disagree on who is listed').toBe(
+      names.length,
+    );
 
     for (const name of names) {
       const heading = page.getByRole('heading', { name, exact: true, level: 3 });

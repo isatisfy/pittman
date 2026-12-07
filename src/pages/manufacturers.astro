@@ -44,21 +44,23 @@ const partners = manufacturers.map((manufacturer) => {
  * that the original did not claim.
  *
  * THE PARTNERS
- * Sixteen, in the order the live site lists them. Each now carries one line
- * saying what it makes and tags for the categories it supplies, because a
- * wall of sixteen logos told a buyer nothing: "Hangsterfer's" means coolant
- * only if you already knew that. The sentences live in
- * src/data/manufacturer-lines.ts, which documents where each came from — the
- * manufacturer's own site in fourteen cases, flagged in the other two.
+ * Fourteen, in the order the live site lists them — Vargus and Xactform came
+ * off in December 2026 at the client's request. Each carries one line saying
+ * what it makes and tags for the categories it supplies, because a wall of
+ * logos told a buyer nothing: "Hangsterfer's" means coolant only if you
+ * already knew that. The sentences live in src/data/manufacturer-lines.ts,
+ * which documents where each came from — the manufacturer's own site in
+ * twelve cases, flagged in the other two.
  *
  * The LOGOS still link nowhere. That was the client's instruction and it has
  * not changed; the per-manufacturer pages on the live site sit behind a login
  * wall and are not being carried over. The category tags are the only links,
  * and they point further into this site rather than out of it.
  *
- * Xactform has no logo anywhere on the client's site, so its entry renders the
- * name as a wordmark instead. Dropping a real partner for want of an image
- * would be the wrong trade; a tile that looks slightly different is not.
+ * Every partner now has a logo, so the wordmark fallback below never fires.
+ * It is kept because it is what let Xactform be listed at all before it was
+ * removed: dropping a real partner for want of an image would be the wrong
+ * trade, and an entry with no `src` would otherwise fail the build.
  *
  * Logo alt text is empty ON PURPOSE. Each name is already printed beside its
  * logo as a heading, so captioning the image too would make a screen reader
@@ -110,8 +112,10 @@ const points = [
         a name under each, which is the right shape for a wall of logos and
         the wrong one for a wall of sentences — at four columns a description
         gets about 230px and breaks into seven lines. Two columns give each
-        entry room to say something. Sixteen divides evenly by one and by two,
-        so no row is ever left short at either width.
+        entry room to say something, and fourteen — like the sixteen before
+        it — divides evenly by one and by two, so no row is left short at
+        either width. The homepage grid needs more care, because four columns
+        do not divide fourteen; see ManufacturerLogos.astro.
       */}
       <ul class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6" role="list">
         {partners.map(({ name, src, makes, categories }) => (
@@ -133,8 +137,8 @@ const points = [
                   Stands in for the missing logo, so it is decorative in the
                   same way the logo images are and carries aria-hidden for the
                   same reason: the heading beside it is what should be read
-                  out. Without that, this one name would be announced twice
-                  while the other fifteen are announced once.
+                  out. Without that, a name with no logo would be announced
+                  twice while every other one is announced once.
                 */
                 <span
                   aria-hidden="true"

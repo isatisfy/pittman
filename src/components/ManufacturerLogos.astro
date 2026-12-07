@@ -11,8 +11,10 @@
  * About section into the call to action with no evidence on it of any kind.
  * This is a B2B representative with very few public reviews to draw on, and
  * chasing some would be the wrong answer anyway: for a rep agency the line
- * card IS the social proof. Sixteen manufacturers, each of whom could appoint
- * somebody else, choosing this agency says more than a star rating would.
+ * card IS the social proof. Fourteen manufacturers, each of whom could
+ * appoint somebody else, choosing this agency says more than a star rating
+ * would. The number in the lead counts the list rather than stating a figure,
+ * so it cannot fall out of step with the logos beneath it.
  *
  * STATIC, NOT A MARQUEE
  * AssociationLogos already scrolls further up the same page, inside Audiences.
@@ -20,8 +22,8 @@
  * second pause control to satisfy WCAG 2.2.2. This one simply sits there.
  *
  * ALT TEXT, UNLIKE /manufacturers
- * On the Manufacturers page each logo is captioned with its name underneath,
- * so the images are decorative and carry alt="". Here there are no captions,
+ * On the Manufacturers page each logo sits beside its name as a heading, so
+ * the images are decorative and carry alt="". Here there are no captions,
  * so each logo's alt IS the name — otherwise a screen reader gets an unlabelled
  * row of nothing. Same images, opposite treatment, for the same reason.
  */
@@ -29,6 +31,35 @@
 import { Image } from 'astro:assets';
 import { manufacturers } from '../config/images';
 import { manufacturerCount } from '../data/footprint';
+
+/**
+ * THE SHORT LAST ROW.
+ *
+ * Four columns held sixteen exactly. Fourteen is three full rows and a pair
+ * left over, and a pair left over sits hard against the left edge with two
+ * empty columns beside it — the same lopsided ending the flex-wrap version
+ * produced, which is what this grid was built to fix.
+ *
+ * Changing the column count does not help. Fourteen divides evenly by one,
+ * two, seven and fourteen: two is what the small screens already use, and
+ * seven at desktop gives each logo about 150px with no room between them. So
+ * four columns stay and the leftovers are centred instead — the thirteenth
+ * logo starts in column 2, which puts the last two in columns 2 and 3,
+ * centred under the twelve above them.
+ *
+ * Derived from the count rather than hard-coded to 13, so adding or dropping
+ * a line moves it with no edit here. Only a remainder of exactly two can be
+ * centred this way: one has no middle column to sit in, and three is nearly a
+ * full row already. Those are left alone on purpose rather than nudged
+ * somewhere arbitrary — if the line card lands there, look at it before
+ * deciding what it should do.
+ *
+ * md:col-start-2 is spelled out in full because Tailwind reads the source as
+ * text. A class assembled by interpolation is never generated.
+ */
+const COLUMNS_AT_DESKTOP = 4;
+const leftOver = manufacturers.length % COLUMNS_AT_DESKTOP;
+const firstOfShortRow = leftOver === 2 ? manufacturers.length - 2 : -1;
 
 interface Props {
   topper?: string;
@@ -63,15 +94,13 @@ const {
 
         This was a centred flex-wrap, which let the number of columns fall out
         of whatever width happened to be available. At desktop that came to
-        five per row, so the sixteenth logo sat alone on a row of its own:
-        Xactform, the one with no logo, orphaned under fifteen that have one.
+        five per row, so the last logo sat alone on a row of its own.
 
-        Sixteen divides evenly by two and by four, and by nothing else useful
-        in this range. So the grid goes 2 -> 4 and deliberately skips 3: at
-        three columns the last row would hold one item again, which is the
-        exact problem being fixed. If the line card ever stops being a
-        multiple of four, expect a short last row and pick the breakpoints
-        again from whatever the new count divides by.
+        Two columns divides the line card evenly whether it holds fourteen or
+        sixteen, and the grid deliberately skips 3: at three columns fourteen
+        would end on a row of two and sixteen on a row of one, which is the
+        exact problem being fixed. Four columns is the desktop choice, with
+        the short row centred — see the note above the component.
 
         The tiles no longer carry a fixed width. The grid sets the column and
         max-w-full on the image scales each logo down to fit it, so four
@@ -81,7 +110,7 @@ const {
         class="mt-12 grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-4 sm:gap-x-10 sm:gap-y-9"
         role="list"
       >
-        {manufacturers.map(({ name, src }) => (
+        {manufacturers.map(({ name, src }, index) => (
           /*
             Height is fixed, width is the column. Every logo in
             src/assets/images/manufacturers was trimmed and fitted to a 180 x 64
@@ -89,7 +118,12 @@ const {
             180 is the most any of them will ever draw — max-w-full scales the
             whole logo down on narrower columns rather than clipping it.
           */
-          <li class="flex h-14 items-center justify-center sm:h-16">
+          <li
+            class:list={[
+              'flex h-14 items-center justify-center sm:h-16',
+              index === firstOfShortRow && 'md:col-start-2',
+            ]}
+          >
             {src ? (
               <Image
                 src={src}

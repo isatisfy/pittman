@@ -2,10 +2,13 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * WHAT EACH MANUFACTURER ACTUALLY MAKES
  * ─────────────────────────────────────────────────────────────────────────────
- * Before this file, nothing anywhere on the site said what any of the sixteen
- * manufacturers made. /manufacturers was sixteen logos and sixteen names. A
- * buyer who needed bandsaw blades had no way to learn that is Amada, and
+ * Before this file, nothing anywhere on the site said what any of the
+ * manufacturers made. /manufacturers was a wall of logos and names. A buyer
+ * who needed bandsaw blades had no way to learn that is Amada, and
  * "Hangsterfer's" meant nothing unless you already knew it was coolant.
+ *
+ * Fourteen of them as of December 2026. The count is never written down
+ * anywhere; everything that needs it counts the list.
  *
  * WHY IT COULD NOT BE LIFTED FROM THE CLIENT'S OWN SITE
  * The live WordPress site does have this mapping. Its product category pages
@@ -145,15 +148,11 @@ export const manufacturerLines: Record<string, ManufacturerLine> = {
     categories: ['Precision Tools & Metrology', 'Cutting Tools & Accessories'],
   },
 
-  Vargus: {
-    makes:
-      'Threading and grooving tooling, and the software that picks the insert and writes the CNC program to run it.',
-    categories: ['Cutting Tools & Accessories'],
-  },
-
-  Xactform: {
-    makes:
-      'Swiss solid carbide threading tools — catalog ranges by industry, and specials made for the job in front of you.',
-    categories: ['Cutting Tools & Accessories'],
-  },
+  /*
+    Vargus and Xactform were here and were removed in December 2026 at the
+    client's request. Both were threading specialists — Vargus threading and
+    grooving tooling, Xactform Swiss solid carbide threading tools — so
+    threading left the line card with them. The About page's product examples
+    used to name a threading insert and no longer do.
+  */
 };

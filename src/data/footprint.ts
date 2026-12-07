@@ -74,7 +74,12 @@ export const yearsInWords: string = spell(yearsInBusiness);
 export const YearsInWords: string =
   yearsInWords.charAt(0).toUpperCase() + yearsInWords.slice(1);
 
-/** 16 today, Xactform included — it is a real partner with no logo to show. */
+/**
+ * 14 today. Counted off the line card rather than typed, so removing a
+ * manufacturer updates the About page's lead and meta description and the
+ * figures band on the homepage at the same time as the logo wall — which is
+ * exactly what happened when Vargus and Xactform came off in December 2026.
+ */
 export const manufacturerCount: number = manufacturers.length;
 
 /**
